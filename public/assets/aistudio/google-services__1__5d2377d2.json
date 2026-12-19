@@ -1,0 +1,77 @@
+{
+  "project_info": {
+    "project_number": "312600057078",
+    "firebase_url": "https://note-56025-default-rtdb.firebaseio.com",
+    "project_id": "note-56025",
+    "storage_bucket": "note-56025.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:312600057078:android:5114ae977cf30f5daec8d7",
+        "android_client_info": {
+          "package_name": "com.gkchat.shop"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "312600057078-pflueaj2u2iam73187gq07j6ufrit49a.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAybZlqTth5L0mK9ZpeOhDWesAxxBm5L2o"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "312600057078-pflueaj2u2iam73187gq07j6ufrit49a.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:312600057078:android:a217dce77e2d4aecaec8d7",
+        "android_client_info": {
+          "package_name": "com.note.dsahp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "312600057078-hnag55d5koru826m2ceadu370nufslnr.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.note.dsahp",
+            "certificate_hash": "072ad57a32c6542f5264d4f4e7f9d4ece997ca2f"
+          }
+        },
+        {
+          "client_id": "312600057078-pflueaj2u2iam73187gq07j6ufrit49a.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAybZlqTth5L0mK9ZpeOhDWesAxxBm5L2o"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "312600057078-pflueaj2u2iam73187gq07j6ufrit49a.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

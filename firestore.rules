@@ -1,0 +1,123 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny all access by default.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'ggg@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isSafeUrl(url) {
+      return url is string &&
+        url.size() <= 500 &&
+        (url.matches('^https://.+') || url.matches('^http://.+') || url.matches('^/(images|api/uploads|api/download)/.+'));
+    }
+
+    function isValidCategory(cat) {
+      return cat in ['Games', 'Tools', 'Media', 'Productivity', 'Utilities', 'Photography'];
+    }
+
+    function isValidApk(data) {
+      return data.keys().hasAll([
+          'name', 'version', 'sizeMb', 'category', 'bannerUrl',
+          'description', 'isSlider', 'sliderOrder', 'isFeatured',
+          'downloads', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'name', 'packageName', 'developer', 'version', 'sizeMb',
+          'category', 'bannerUrl', 'downloadUrl', 'description',
+          'changelog', 'minAndroid', 'isSlider', 'sliderOrder',
+          'isFeatured', 'downloads', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+        (!('packageName' in data) || (data.packageName is string && data.packageName.size() <= 140)) &&
+        (!('developer' in data) || (data.developer is string && data.developer.size() <= 80)) &&
+        data.version is string && data.version.size() >= 1 && data.version.size() <= 32 &&
+        data.version.matches('^v?[0-9a-zA-Z._-]+$') &&
+        data.sizeMb is number && data.sizeMb >= 0.1 && data.sizeMb <= 20000 &&
+        isValidCategory(data.category) &&
+        isSafeUrl(data.bannerUrl) &&
+        (!('downloadUrl' in data) || data.downloadUrl == '' || isSafeUrl(data.downloadUrl)) &&
+        data.description is string && data.description.size() >= 10 && data.description.size() <= 800 &&
+        (!('changelog' in data) || (data.changelog is string && data.changelog.size() <= 500)) &&
+        (!('minAndroid' in data) || (data.minAndroid is string && data.minAndroid.size() <= 30)) &&
+        data.isSlider is bool &&
+        data.sliderOrder is number && data.sliderOrder >= 0 && data.sliderOrder <= 1000 &&
+        data.isFeatured is bool &&
+        data.downloads is number && data.downloads >= 0 &&
+        data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Public APK catalog: visitors browse & download without sign-in.
+    // Writes and deletes are strictly restricted to verified admins.
+    match /apks/{apkId} {
+      allow get: if isValidId(apkId);
+      allow list: if resource.data.name is string;
+
+      allow create: if isSignedIn() &&
+        isValidId(apkId) &&
+        isValidApk(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().downloads == 0 &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+
+      allow update: if isSignedIn() &&
+        isValidId(apkId) &&
+        isValidApk(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'packageName', 'developer', 'version', 'sizeMb',
+              'category', 'bannerUrl', 'downloadUrl', 'description',
+              'changelog', 'minAndroid', 'isSlider', 'sliderOrder',
+              'isFeatured', 'downloads', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isSignedIn() && isValidId(apkId) && isAdmin();
+    }
+
+    // Admin allowlist: strictly isolated, no self-enrollment from client.
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) && (request.auth.uid == adminUid || isAdmin());
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+  }
+}

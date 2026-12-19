@@ -1,0 +1,153 @@
+{
+  "entities": {
+    "ApkItem": {
+      "title": "APK Listing",
+      "description": "An Android APK listing available for public download without user sign-in.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Display name of the APK."
+        },
+        "packageName": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 140,
+          "description": "Android package identifier (e.g., com.example.app)."
+        },
+        "developer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Publisher or developer name."
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^v?[0-9a-zA-Z._-]+$",
+          "description": "Version string such as v2.4.1."
+        },
+        "sizeMb": {
+          "type": "number",
+          "description": "APK file size in megabytes (0.1 to 20000)."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Games", "Tools", "Media", "Productivity", "Utilities", "Photography"],
+          "description": "Storefront category."
+        },
+        "bannerUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "Safe relative or HTTPS URL for the banner image."
+        },
+        "downloadUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Optional external HTTPS download URL for the APK binary."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 800,
+          "description": "Short summary shown on the detail view."
+        },
+        "changelog": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Latest release notes."
+        },
+        "minAndroid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30,
+          "description": "Minimum Android version supported."
+        },
+        "isSlider": {
+          "type": "boolean",
+          "description": "Whether this APK appears in the homepage hero slider."
+        },
+        "sliderOrder": {
+          "type": "number",
+          "description": "Display order within the hero slider."
+        },
+        "isFeatured": {
+          "type": "boolean",
+          "description": "Whether this APK is highlighted in the catalog."
+        },
+        "downloads": {
+          "type": "number",
+          "description": "Cumulative download count."
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Admin UID who created this record."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "name",
+        "version",
+        "sizeMb",
+        "category",
+        "bannerUrl",
+        "description",
+        "isSlider",
+        "sliderOrder",
+        "isFeatured",
+        "downloads",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "Admin Allowlist Entry",
+      "description": "Trusted admin role assignment keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/apks/{apkId}": {
+      "schema": { "$ref": "#/entities/ApkItem" },
+      "description": "Publicly readable catalog of APK listings; writable only by verified administrators."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Server-managed administrator role records; clients cannot escalate privileges."
+    }
+  }
+}
