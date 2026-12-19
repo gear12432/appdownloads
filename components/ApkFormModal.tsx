@@ -15,15 +15,57 @@ import { BannerImage } from './BannerImage';
 interface ApkFormModalProps {
   open: boolean;
   editingApk: ApkItem | null;
-  token: string;
   onClose: () => void;
   onSubmitPayload: (payload: ApkPayloadInput, editingId: string | null) => Promise<void>;
+}
+
+const MAX_INPUT_FILE_BYTES = 8 * 1024 * 1024;
+const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+
+async function compressBannerToDataUrl(file: File): Promise<string> {
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('Could not decode image file.'));
+      el.src = objectUrl;
+    });
+
+    const maxWidth = 960;
+    const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+    const width = Math.max(1, Math.round(img.width * scale));
+    const height = Math.max(1, Math.round(img.height * scale));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Canvas unavailable.');
+    ctx.drawImage(img, 0, 0, width, height);
+
+    let dataUrl = canvas.toDataURL('image/webp', 0.78);
+    if (!dataUrl.startsWith('data:image/webp;base64,')) {
+      dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+    }
+    return dataUrl;
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
+function isSafeBannerInput(value: string): boolean {
+  const v = value.trim();
+  if (!v) return false;
+  if (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)) {
+    return v.length <= 280_000;
+  }
+  return /^(https?:\/\/.+|\.?\/(images|api\/uploads)\/.+)$/i.test(v);
 }
 
 export function ApkFormModal({
   open,
   editingApk,
-  token,
   onClose,
   onSubmitPayload,
 }: ApkFormModalProps) {
@@ -61,30 +103,28 @@ export function ApkFormModal({
     return () => window.removeEventListener('keydown', handleKey);
   }, [open, onClose]);
 
-  const handleBannerFileUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+  const handleBannerFilePick = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setError(null);
-    setUploadingBanner(true);
 
+    if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+      setError('Please pick a JPG, PNG, or WebP image file.');
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      return;
+    }
+    if (file.size === 0 || file.size > MAX_INPUT_FILE_BYTES) {
+      setError('Banner image must be smaller than 8 MB.');
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      return;
+    }
+
+    setUploadingBanner(true);
     try {
-      const formData = new FormData();
-      formData.append('file', file);
-      const res = await fetch('/api/upload', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-        body: formData,
-      });
-      const data = (await res.json()) as { url?: string; error?: string };
-      if (!res.ok || !data.url) {
-        setError(data.error || 'Could not upload banner image.');
-        return;
-      }
-      setBannerUrl(data.url);
+      const compressed = await compressBannerToDataUrl(file);
+      setBannerUrl(compressed);
     } catch {
-      setError('Banner upload failed. Try a JPG, PNG, or WebP under 4 MB.');
+      setError('Could not process that image. Try another JPG, PNG, or WebP file.');
     } finally {
       setUploadingBanner(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -101,19 +141,31 @@ export function ApkFormModal({
       return;
     }
 
+    const trimmedBanner = bannerUrl.trim();
+    if (!isSafeBannerInput(trimmedBanner)) {
+      setError('Pick an image, choose a preset, or paste a valid https:// banner URL.');
+      return;
+    }
+
+    const trimmedDownload = downloadUrl.trim();
+    if (trimmedDownload && !/^https?:\/\//i.test(trimmedDownload)) {
+      setError('Direct APK URL must start with https:// or http://.');
+      return;
+    }
+
     const numericOrder = Math.max(0, Math.min(1000, Math.floor(Number(sliderOrder) || 0)));
 
     setSubmitting(true);
     try {
-      const payload = {
+      const payload: ApkPayloadInput = {
         name: name.trim(),
         developer: developer.trim() || 'Independent',
         packageName: packageName.trim(),
         version: version.trim(),
         sizeMb: numericSize,
         category,
-        bannerUrl: bannerUrl.trim(),
-        downloadUrl: downloadUrl.trim(),
+        bannerUrl: trimmedBanner,
+        downloadUrl: trimmedDownload,
         description: description.trim(),
         changelog: changelog.trim(),
         minAndroid: minAndroid.trim() || 'Android 9.0+',
@@ -174,7 +226,6 @@ export function ApkFormModal({
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-5 p-6">
-              {/* Banner Preview & Picker */}
               <div>
                 <label className="block text-sm font-medium text-slate-900">
                   Banner image
@@ -189,7 +240,7 @@ export function ApkFormModal({
                     ref={fileInputRef}
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
-                    onChange={handleBannerFileUpload}
+                    onChange={handleBannerFilePick}
                     className="hidden"
                   />
                   <button
@@ -199,14 +250,18 @@ export function ApkFormModal({
                     className="inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-900 transition-colors hover:bg-slate-50 disabled:opacity-60"
                   >
                     <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                    {uploadingBanner ? 'Uploading...' : 'Pick image from device'}
+                    {uploadingBanner ? 'Processing...' : 'Pick image from device'}
                   </button>
 
                   <input
                     type="text"
-                    value={bannerUrl}
+                    value={bannerUrl.startsWith('data:') ? '' : bannerUrl}
                     onChange={(e) => setBannerUrl(e.target.value)}
-                    placeholder="Or paste https:// banner URL"
+                    placeholder={
+                      bannerUrl.startsWith('data:')
+                        ? 'Custom device image selected (or paste https:// URL)'
+                        : 'Or paste https:// banner URL'
+                    }
                     aria-label="Banner image URL"
                     className="h-[38px] min-w-[200px] flex-1 rounded-lg border border-slate-300 bg-white px-3 text-xs font-mono text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/15"
                   />
@@ -239,7 +294,6 @@ export function ApkFormModal({
                 </div>
               </div>
 
-              {/* Core Fields */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label htmlFor="apk-name" className="block text-sm font-medium text-slate-700">
@@ -426,7 +480,6 @@ export function ApkFormModal({
                 />
               </div>
 
-              {/* Placement Options */}
               <div className="flex flex-wrap items-center gap-6 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5">
                 <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-slate-900">
                   <input

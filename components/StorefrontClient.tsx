@@ -12,7 +12,12 @@ import {
   type ApkItem,
 } from '@/lib/types';
 import { getFirebaseClient, type PublicFirebaseConfig } from '@/lib/firebase';
-import { fetchApksFromFirestore, incrementApkDownloadQuietly } from '@/lib/apkFirestore';
+import {
+  fetchApksFromFirestore,
+  incrementApkDownloadQuietly,
+  loadLocalApks,
+  saveLocalApks,
+} from '@/lib/apkFirestore';
 import { SiteHeader } from './SiteHeader';
 import { HeroSlider } from './HeroSlider';
 import { BannerImage } from './BannerImage';
@@ -38,16 +43,24 @@ export function StorefrontClient({
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   useEffect(() => {
+    let active = true;
+    const local = loadLocalApks();
+    if (local && local.length > 0) {
+      queueMicrotask(() => {
+        if (active) setApks(local);
+      });
+    }
+
     const fb = getFirebaseClient(firebaseConfig);
     if (!fb) return;
-    let active = true;
     fetchApksFromFirestore(fb.db)
       .then((items) => {
         if (!active || items.length === 0) return;
         setApks(items);
+        saveLocalApks(items);
       })
       .catch(() => {
-        // Keep initial SSR catalog visible if Firestore rules aren't enabled yet
+        // Keep local / SSR catalog visible if Firestore rules aren't open yet
       });
     return () => {
       active = false;

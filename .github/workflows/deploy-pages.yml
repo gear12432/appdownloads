@@ -1,0 +1,48 @@
+name: Deploy PakVault to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare static site folder
+        run: |
+          mkdir -p _site/public/images _site/public/assets/aistudio
+          cp index.html _site/index.html
+          cp 404.html _site/404.html
+          cp .nojekyll _site/.nojekyll
+          if [ -d public/images ]; then cp -r public/images/* _site/public/images/; fi
+          if [ -f public/assets/aistudio/google-services__1__5d2377d2.json ]; then
+            cp public/assets/aistudio/google-services__1__5d2377d2.json _site/public/assets/aistudio/google-services__1__5d2377d2.json
+          fi
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

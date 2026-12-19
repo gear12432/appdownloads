@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PakVault — Direct Android APK Downloads</title>
+  <meta name="description" content="Browse, preview, and download curated Android APK packages directly with zero sign-up required." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --accent: #047857;
+      --accent-hover: #065f46;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    }
+    .font-mono {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    button, input, select, textarea { font: inherit; }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; width: 100%; }
+    header {
+      position: sticky; top: 0; z-index: 40; height: 64px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 32px;
+    }
+    .brand { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+    nav { display: flex; align-items: center; gap: 28px; font-size: 14px; font-weight: 500; color: var(--muted); }
+    nav button, nav a {
+      background: none; border: none; padding: 0; cursor: pointer; color: inherit; white-space: nowrap;
+      transition: color 0.15s ease;
+    }
+    nav button:hover, nav a:hover { color: var(--ink); }
+    nav .active-nav { color: var(--ink); text-decoration: underline; text-underline-offset: 8px; text-decoration-thickness: 2px; text-decoration-color: var(--accent); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 40px; padding: 0 16px; border-radius: 8px; font-size: 14px; font-weight: 600;
+      border: 1px solid transparent; cursor: pointer; white-space: nowrap; transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-dark { background: var(--ink); color: #fff; }
+    .btn-outline { background: var(--surface); color: var(--ink); border-color: var(--border-strong); font-weight: 500; }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: var(--danger-hover); }
+    .btn-danger-outline { background: var(--surface); color: #b91c1c; border-color: #fecaca; font-weight: 500; }
+    .btn-danger-outline:hover { background: #fef2f2; }
+    .btn-sm { min-height: 34px; padding: 0 12px; font-size: 12px; }
+    main { flex: 1; }
+    /* Hero Slider */
+    .hero-wrap { padding-top: 28px; }
+    .slider-stage {
+      position: relative; width: 100%; aspect-ratio: 16 / 7.5; min-height: 290px;
+      border-radius: 16px; overflow: hidden; background: #0f172a;
+    }
+    .slider-stage img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    }
+    .slider-scrim {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(2,6,23,0.92) 0%, rgba(2,6,23,0.48) 55%, rgba(2,6,23,0.12) 100%);
+    }
+    .slider-content {
+      position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 40px;
+    }
+    .slider-meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; font-weight: 500; color: #e2e8f0; }
+    .slider-title {
+      margin: 8px 0 0; font-size: clamp(28px, 3.6vw, 48px); line-height: 1.1; font-weight: 700;
+      color: #fff; letter-spacing: -0.025em; max-width: 680px;
+    }
+    .slider-desc {
+      margin: 10px 0 0; max-width: 580px; font-size: 15px; line-height: 1.55; color: #e2e8f0;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .slider-actions { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn-ghost-dark {
+      background: rgba(15,23,42,0.55); color: #fff; border: 1px solid rgba(255,255,255,0.28);
+      backdrop-filter: blur(4px); font-weight: 500;
+    }
+    .btn-ghost-dark:hover { background: rgba(15,23,42,0.8); }
+    .slider-arrows { position: absolute; right: 40px; bottom: 40px; display: flex; gap: 8px; }
+    .arrow-btn {
+      width: 40px; height: 40px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(2,6,23,0.55); color: #fff; cursor: pointer; font-size: 18px;
+    }
+    .arrow-btn:hover { background: rgba(15,23,42,0.85); }
+    .slider-bar { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; }
+    .slider-dots { display: flex; gap: 8px; }
+    .dot { height: 6px; width: 14px; border-radius: 999px; background: #cbd5e1; border: none; padding: 0; cursor: pointer; transition: all 0.2s; }
+    .dot.active { width: 32px; background: var(--accent); }
+    /* Catalog */
+    .section-head {
+      margin-top: 48px; padding-bottom: 20px; border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px;
+    }
+    .section-head h2 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+    .section-head p { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; }
+    .input, .select, .textarea {
+      height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border-strong);
+      background: var(--surface); color: var(--ink); font-size: 14px; outline: none;
+    }
+    .textarea { height: auto; padding: 10px 12px; width: 100%; resize: vertical; }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--accent); box-shadow: 0 0 0 3px rgba(4,120,87,0.12);
+    }
+    .cats { margin-top: 18px; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
+    .cat-btn {
+      min-height: 38px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted); font-size: 14px; font-weight: 500;
+      cursor: pointer; white-space: nowrap;
+    }
+    .cat-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .grid {
+      margin: 24px 0 64px; display: grid; gap: 24px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      overflow: hidden; display: flex; flex-direction: column; transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .card:hover { transform: translateY(-2px); border-color: var(--border-strong); }
+    .card-img { aspect-ratio: 16 / 9; width: 100%; background: #0f172a; overflow: hidden; cursor: pointer; border: none; padding: 0; display: block; }
+    .card-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .card-body { padding: 18px 20px; display: flex; flex-direction: column; flex: 1; }
+    .card-meta { font-size: 12px; color: var(--subtle); display: flex; gap: 6px; }
+    .card-title {
+      margin: 6px 0 0; font-size: 18px; font-weight: 600; color: var(--ink); cursor: pointer;
+      background: none; border: none; padding: 0; text-align: left; letter-spacing: -0.015em;
+    }
+    .card-title:hover { color: var(--accent); }
+    .card-desc {
+      margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); flex: 1;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .card-foot {
+      margin-top: 18px; padding-top: 14px; border-top: 1px solid #f1f5f9;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .card-stats { font-size: 12px; color: var(--subtle); display: flex; gap: 6px; }
+    /* Admin */
+    .admin-wrap { padding: 36px 0 64px; }
+    .admin-head {
+      padding-bottom: 20px; border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px;
+    }
+    .admin-head h1 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+    .admin-head p { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+    .kpi-grid { margin-top: 22px; display: grid; gap: 16px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+    .kpi-label { font-size: 12px; color: var(--subtle); font-weight: 500; margin: 0; }
+    .kpi-val { font-size: 24px; font-weight: 600; margin: 8px 0 0; color: var(--ink); }
+    .tabs-row { margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+    .seg-tabs { display: inline-flex; gap: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 4px; }
+    .seg-btn { min-height: 36px; padding: 0 14px; border-radius: 6px; border: none; background: transparent; color: var(--muted); font-size: 14px; font-weight: 500; cursor: pointer; }
+    .seg-btn.active { background: var(--ink); color: #fff; }
+    .table-card { margin-top: 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
+    th { background: #f8fafc; padding: 12px 16px; font-size: 12px; font-weight: 500; color: var(--subtle); border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 12px 16px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    .tbl-app { display: flex; align-items: center; gap: 12px; min-width: 220px; }
+    .tbl-thumb { width: 64px; height: 42px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border); background: #0f172a; flex-shrink: 0; }
+    .slide-grid { margin-top: 18px; display: grid; gap: 28px; grid-template-columns: 2fr 1fr; }
+    .slide-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; display: flex; gap: 14px; align-items: center; margin-bottom: 12px;
+    }
+    .slide-card img { width: 150px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; flex-shrink: 0; border: 1px solid var(--border); }
+    .notice { margin-top: 18px; padding: 12px 16px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); font-size: 13px; color: var(--muted); }
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 60; background: rgba(2,6,23,0.58);
+      backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      max-width: 680px; width: 100%; max-height: 92vh; overflow-y: auto; box-shadow: 0 24px 60px rgba(2,6,23,0.28);
+    }
+    .modal-head {
+      position: sticky; top: 0; background: var(--surface); z-index: 2;
+      padding: 16px 24px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-head h2 { margin: 0; font-size: 20px; font-weight: 700; }
+    .modal-body { padding: 20px 24px 24px; }
+    .form-grid { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .field label { display: block; font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 6px; }
+    .field .input, .field .select { width: 100%; }
+    .banner-preview { aspect-ratio: 16 / 9; width: 100%; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: #0f172a; margin-bottom: 10px; }
+    .banner-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .preset-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+    .preset-btn { padding: 0; border-radius: 6px; overflow: hidden; border: 2px solid var(--border); aspect-ratio: 16 / 10; cursor: pointer; background: #0f172a; }
+    .preset-btn.selected { border-color: var(--accent); }
+    .preset-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .check-bar { margin-top: 16px; padding: 12px 14px; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center; font-size: 14px; font-weight: 500; }
+    .modal-foot { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
+    footer { background: var(--surface); border-top: 1px solid var(--border); padding: 28px 0; font-size: 14px; color: var(--subtle); }
+    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 80;
+      background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 8px; font-size: 14px; font-weight: 500;
+      box-shadow: 0 10px 30px rgba(2,6,23,0.25);
+    }
+    .hidden { display: none !important; }
+    @media (max-width: 960px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .slide-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      nav { display: none; }
+      .grid { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .preset-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .slider-content { padding: 22px; }
+      .slider-arrows { display: none; }
+      .slider-stage { aspect-ratio: 16 / 11; }
+      .slide-card { flex-direction: column; align-items: stretch; }
+      .slide-card img { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container header-inner">
+      <a href="#storefront" class="brand font-display" id="brand-link">PakVault</a>
+      <nav aria-label="Primary">
+        <a href="#featured" id="nav-featured">Featured</a>
+        <a href="#catalog" id="nav-discover">Discover</a>
+        <a href="#categories" id="nav-categories">Categories</a>
+        <button type="button" id="nav-admin">Admin</button>
+      </nav>
+      <button type="button" class="btn btn-primary" id="header-cta">Admin Panel</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Public Storefront View -->
+    <div id="view-storefront" class="container">
+      <section id="featured" class="hero-wrap" aria-label="Featured APK slider">
+        <div id="hero-slider"></div>
+      </section>
+
+      <section id="catalog">
+        <div class="section-head">
+          <div>
+            <h2>APK Directory</h2>
+            <p>Direct downloads with zero sign-up or login required.</p>
+          </div>
+          <div class="controls">
+            <input type="search" id="store-search" class="input" placeholder="Search APKs..." aria-label="Search APKs" />
+            <select id="store-sort" class="select" aria-label="Sort APKs">
+              <option value="latest">Recently updated</option>
+              <option value="downloads">Most downloaded</option>
+              <option value="size-asc">Smallest size</option>
+              <option value="name">Alphabetical</option>
+            </select>
+          </div>
+        </div>
+        <div id="categories" class="cats" role="tablist"></div>
+        <div id="apk-grid" class="grid"></div>
+      </section>
+    </div>
+
+    <!-- Direct Admin Panel View (No Sign-Up / Login Required) -->
+    <div id="view-admin" class="container admin-wrap hidden">
+      <div class="admin-head">
+        <div>
+          <h1>Catalog Manager</h1>
+          <p>Upload APKs, pick banner images, edit details, and control the homepage slider directly.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-open-upload">+ Upload APK</button>
+      </div>
+      <div id="admin-notice" class="notice hidden"></div>
+      <div id="admin-kpis" class="kpi-grid"></div>
+      <div class="tabs-row">
+        <div class="seg-tabs">
+          <button type="button" class="seg-btn active" id="tab-list">Upload List</button>
+          <button type="button" class="seg-btn" id="tab-slider">Hero Slider</button>
+        </div>
+        <div class="controls" id="admin-filters">
+          <input type="search" id="admin-search" class="input" placeholder="Filter uploads..." aria-label="Filter uploads" />
+          <select id="admin-cat" class="select" aria-label="Filter category">
+            <option value="All">All categories</option>
+          </select>
+        </div>
+      </div>
+      <div id="admin-list-panel" class="table-card"></div>
+      <div id="admin-slider-panel" class="slide-grid hidden"></div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span><strong class="font-display" style="color: var(--ink);">PakVault</strong> — Direct Android APK catalog.</span>
+      <div style="display:flex; gap:20px;">
+        <a href="#featured">Featured</a>
+        <a href="#catalog">Directory</a>
+        <a href="#admin" id="footer-admin">Admin Panel</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="modal-root"></div>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      var CATEGORIES = ['Games', 'Tools', 'Media', 'Productivity', 'Utilities', 'Photography'];
+      var PRESETS = [
+        { id: 'neon', label: 'Coastal Highway', url: './public/images/banner-neon-racer.jpg' },
+        { id: 'photo', label: 'Optical Lens', url: './public/images/banner-photo-studio.jpg' },
+        { id: 'sound', label: 'Studio Audio', url: './public/images/banner-sound-wave.jpg' },
+        { id: 'vault', label: 'Glass Vault', url: './public/images/banner-cloud-vault.jpg' },
+        { id: 'video', label: 'Cinema Desk', url: './public/images/banner-video-editor.jpg' },
+        { id: 'fit', label: 'Alpine Trail', url: './public/images/banner-fitness-tracker.jpg' }
+      ];
+      var STORAGE_KEY = 'pakvault_apks_v1';
+      var SEED_APKS = [
+        {
+          id: 'apex-drift-gt', name: 'Apex Drift GT', packageName: 'com.nordline.apexdrift',
+          developer: 'Nordline Interactive', version: 'v3.8.2', sizeMb: 412.6, category: 'Games',
+          bannerUrl: './public/images/banner-neon-racer.jpg', downloadUrl: '',
+          description: 'High-framerate coastal mountain racing with dynamic wet-asphalt physics, offline time trials, and custom controller mapping.',
+          changelog: 'Added dusk coastal track, improved 90fps frame pacing, and reduced APK bundle size by 18 MB.',
+          minAndroid: 'Android 10.0+', isSlider: true, sliderOrder: 1, isFeatured: true, downloads: 18420,
+          updatedAt: '2026-12-17T11:30:00.000Z'
+        },
+        {
+          id: 'luma-raw-camera', name: 'Luma RAW Studio', packageName: 'studio.luma.rawcam',
+          developer: 'Luma Optics Lab', version: 'v2.14.0', sizeMb: 64.2, category: 'Photography',
+          bannerUrl: './public/images/banner-photo-studio.jpg', downloadUrl: '',
+          description: 'Manual shutter, focus peaking, DNG capture, and precision color grading curves designed for mobile photographers.',
+          changelog: 'New optical prism LUT pack, faster HDR merge pipeline, and histogram clipping warnings.',
+          minAndroid: 'Android 11.0+', isSlider: true, sliderOrder: 2, isFeatured: true, downloads: 12950,
+          updatedAt: '2026-12-16T14:20:00.000Z'
+        },
+        {
+          id: 'framecut-pro', name: 'FrameCut Editor', packageName: 'io.framecut.mobile',
+          developer: 'FrameCut Tools', version: 'v5.1.4', sizeMb: 128.5, category: 'Media',
+          bannerUrl: './public/images/banner-video-editor.jpg', downloadUrl: '',
+          description: 'Multi-track 4K timeline editor with hardware-accelerated exports, keyframe curves, and clean offline project backups.',
+          changelog: 'Added magnetic ripple trim, 10-bit export preset, and improved proxy scrubbing speed.',
+          minAndroid: 'Android 10.0+', isSlider: true, sliderOrder: 3, isFeatured: true, downloads: 9410,
+          updatedAt: '2026-12-15T16:45:00.000Z'
+        },
+        {
+          id: 'mono-deck-audio', name: 'MonoDeck Player', packageName: 'com.monodeck.audio',
+          developer: 'MonoDeck Acoustics', version: 'v1.9.7', sizeMb: 24.8, category: 'Media',
+          bannerUrl: './public/images/banner-sound-wave.jpg', downloadUrl: '',
+          description: 'Lossless FLAC and WAV audio player featuring a 10-band parametric equalizer, gapless playback, and zero background telemetry.',
+          changelog: 'Updated USB DAC exclusive driver and refined rotary gain control response.',
+          minAndroid: 'Android 9.0+', isSlider: false, sliderOrder: 4, isFeatured: true, downloads: 7630,
+          updatedAt: '2026-12-14T08:10:00.000Z'
+        },
+        {
+          id: 'glass-archive-files', name: 'GlassFile Vault', packageName: 'org.glassfile.manager',
+          developer: 'GlassFile Open', version: 'v4.0.3', sizeMb: 18.4, category: 'Utilities',
+          bannerUrl: './public/images/banner-cloud-vault.jpg', downloadUrl: '',
+          description: 'Lightweight dual-pane file manager supporting encrypted ZIP/7z archives, LAN transfers, and SHA-256 package checksums.',
+          changelog: 'Added instant APK signature inspector and batch archive extraction queue.',
+          minAndroid: 'Android 8.1+', isSlider: false, sliderOrder: 5, isFeatured: true, downloads: 15280,
+          updatedAt: '2026-12-12T17:00:00.000Z'
+        },
+        {
+          id: 'ridge-gps-pace', name: 'RidgeTrack GPS', packageName: 'com.ridgetrack.pace',
+          developer: 'Alpine Trail Systems', version: 'v2.6.0', sizeMb: 46.9, category: 'Productivity',
+          bannerUrl: './public/images/banner-fitness-tracker.jpg', downloadUrl: '',
+          description: 'Offline topographic route recorder with elevation profiles, GPX import/export, and battery-optimized GPS polling for long hikes.',
+          changelog: 'Improved barometric elevation smoothing and added dark trail map contrast mode.',
+          minAndroid: 'Android 9.0+', isSlider: false, sliderOrder: 6, isFeatured: false, downloads: 5890,
+          updatedAt: '2026-12-11T09:40:00.000Z'
+        }
+      ];
+
+      var state = {
+        view: window.location.hash === '#admin' ? 'admin' : 'storefront',
+        adminTab: 'list',
+        apks: loadLocal(),
+        activeSlide: 0,
+        category: 'All',
+        search: '',
+        sort: 'latest',
+        adminSearch: '',
+        adminCat: 'All',
+        firestoreProjectId: null,
+        firestoreApiKey: null
+      };
+
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+      function safeImg(url) {
+        var u = String(url || '').trim();
+        if (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u)) return u;
+        if (/^https?:\/\//i.test(u)) return u;
+        if (u.indexOf('./public/images/') === 0) return u;
+        if (u.indexOf('/images/') === 0) return './public' + u;
+        return './public/images/banner-neon-racer.jpg';
+      }
+      function safeHref(url) {
+        var u = String(url || '').trim();
+        return /^https?:\/\//i.test(u) ? u : '';
+      }
+      function fmtSize(mb) {
+        var n = Number(mb) || 0;
+        return n >= 1024 ? (n / 1024).toFixed(2) + ' GB' : n.toFixed(1) + ' MB';
+      }
+      function fmtDl(c) {
+        var n = Number(c) || 0;
+        if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M';
+        if (n >= 1000) return (n / 1000).toFixed(1) + 'K';
+        return String(Math.floor(n));
+      }
+      function loadLocal() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            var arr = JSON.parse(raw);
+            if (Array.isArray(arr) && arr.length) return arr;
+          }
+        } catch (e) {}
+        return SEED_APKS.slice();
+      }
+      function saveLocal() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.apks)); } catch (e) {}
+      }
+      var toastTimer;
+      function showToast(msg) {
+        var el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.add('hidden'); }, 3000);
+      }
+
+      // Optional live Firestore sync using attached google-services.json
+      fetch('./public/assets/aistudio/google-services__1__5d2377d2.json')
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (cfg) {
+          if (!cfg || !cfg.project_info || !cfg.project_info.project_id) return;
+          state.firestoreProjectId = cfg.project_info.project_id;
+          var key = cfg.client && cfg.client[0] && cfg.client[0].api_key && cfg.client[0].api_key[0] && cfg.client[0].api_key[0].current_key;
+          if (!key) return;
+          state.firestoreApiKey = key;
+          var url = 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(state.firestoreProjectId) + '/databases/(default)/documents/apks?pageSize=100&key=' + encodeURIComponent(key);
+          return fetch(url).then(function (res) {
+            if (!res.ok) throw new Error('rules');
+            return res.json();
+          }).then(function (data) {
+            if (!data || !Array.isArray(data.documents) || !data.documents.length) return;
+            var items = data.documents.map(function (doc) {
+              var f = doc.fields || {};
+              var id = doc.name.split('/').pop();
+              var str = function (k, d) { return f[k] && f[k].stringValue != null ? f[k].stringValue : (d || ''); };
+              var num = function (k, d) { return f[k] ? Number(f[k].doubleValue != null ? f[k].doubleValue : f[k].integerValue || 0) : (d || 0); };
+              var bool = function (k) { return Boolean(f[k] && f[k].booleanValue); };
+              return {
+                id: id, name: str('name', 'APK'), packageName: str('packageName', ''),
+                developer: str('developer', 'Independent'), version: str('version', 'v1.0.0'),
+                sizeMb: num('sizeMb', 0), category: str('category', 'Tools'),
+                bannerUrl: str('bannerUrl', './public/images/banner-neon-racer.jpg'),
+                downloadUrl: str('downloadUrl', ''), description: str('description', ''),
+                changelog: str('changelog', ''), minAndroid: str('minAndroid', 'Android 9.0+'),
+                isSlider: bool('isSlider'), sliderOrder: num('sliderOrder', 10),
+                isFeatured: bool('isFeatured'), downloads: num('downloads', 0),
+                updatedAt: str('updatedAt', new Date().toISOString())
+              };
+            });
+            state.apks = items;
+            saveLocal();
+            render();
+          });
+        }).catch(function () {
+          // Local storage fallback works seamlessly
+        });
+
+      function downloadApk(id) {
+        var apk = state.apks.find(function (a) { return a.id === id; });
+        if (!apk) return;
+        apk.downloads = (apk.downloads || 0) + 1;
+        saveLocal();
+        var extUrl = safeHref(apk.downloadUrl);
+        if (extUrl) {
+          window.open(extUrl, '_blank', 'noopener,noreferrer');
+          showToast('Opening download for ' + apk.name);
+        } else {
+          var slug = apk.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'package';
+          var text = 'PakVault Package Info\n=====================\nName: ' + apk.name + '\nPackage: ' + apk.packageName + '\nDeveloper: ' + apk.developer + '\nVersion: ' + apk.version + '\nSize: ' + apk.sizeMb.toFixed(1) + ' MB\nCategory: ' + apk.category + '\nRequires: ' + apk.minAndroid + '\n\n' + apk.description;
+          var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = slug + '-' + apk.version + '.txt';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          showToast('Downloaded ' + apk.name + ' (' + fmtSize(apk.sizeMb) + ')');
+        }
+        render();
+      }
+
+      function openDetail(id) {
+        var apk = state.apks.find(function (a) { return a.id === id; });
+        if (!apk) return;
+        var root = document.getElementById('modal-root');
+        root.innerHTML =
+          '<div class="modal-bg" id="m-bg">' +
+            '<div class="modal" role="dialog" aria-modal="true">' +
+              '<div style="position:relative; aspect-ratio:16/9; background:#0f172a; overflow:hidden;">' +
+                '<img src="' + esc(safeImg(apk.bannerUrl)) + '" alt="' + esc(apk.name) + '" style="width:100%;height:100%;object-fit:cover;" />' +
+                '<div class="slider-scrim"></div>' +
+                '<button type="button" class="arrow-btn" id="m-close" style="position:absolute;top:14px;right:14px;" aria-label="Close">&times;</button>' +
+                '<div style="position:absolute;bottom:16px;left:24px;right:24px;color:#fff;">' +
+                  '<div style="font-size:12px;color:#e2e8f0;">' + esc(apk.category) + ' &middot; ' + esc(apk.developer) + '</div>' +
+                  '<h2 style="margin:4px 0 0;font-size:26px;">' + esc(apk.name) + '</h2>' +
+                '</div>' +
+              '</div>' +
+              '<div class="modal-body">' +
+                '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding-bottom:18px;border-bottom:1px solid var(--border);">' +
+                  '<div><div style="font-size:12px;color:var(--subtle);">Version</div><div class="font-mono" style="font-size:14px;font-weight:600;margin-top:4px;">' + esc(apk.version) + '</div></div>' +
+                  '<div><div style="font-size:12px;color:var(--subtle);">File size</div><div class="font-mono" style="font-size:14px;font-weight:600;margin-top:4px;">' + esc(fmtSize(apk.sizeMb)) + '</div></div>' +
+                  '<div><div style="font-size:12px;color:var(--subtle);">Requires</div><div style="font-size:14px;font-weight:600;margin-top:4px;">' + esc(apk.minAndroid) + '</div></div>' +
+                  '<div><div style="font-size:12px;color:var(--subtle);">Downloads</div><div class="font-mono" style="font-size:14px;font-weight:600;margin-top:4px;">' + esc(fmtDl(apk.downloads)) + '</div></div>' +
+                '</div>' +
+                '<h3 style="margin:18px 0 6px;font-size:15px;">About this package</h3>' +
+                '<p style="margin:0;font-size:14px;line-height:1.6;color:var(--muted);">' + esc(apk.description) + '</p>' +
+                (apk.changelog ? '<h3 style="margin:18px 0 6px;font-size:15px;">What changed</h3><p style="margin:0;font-size:14px;line-height:1.6;color:var(--muted);">' + esc(apk.changelog) + '</p>' : '') +
+                '<div class="modal-foot" style="justify-content:space-between;align-items:center;">' +
+                  '<span class="font-mono" style="font-size:12px;color:var(--subtle);">' + esc(apk.packageName) + '</span>' +
+                  '<button type="button" class="btn btn-primary" id="m-dl">Download APK (' + esc(fmtSize(apk.sizeMb)) + ')</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        document.getElementById('m-close').onclick = function () { root.innerHTML = ''; };
+        document.getElementById('m-bg').onclick = function (e) { if (e.target.id === 'm-bg') root.innerHTML = ''; };
+        document.getElementById('m-dl').onclick = function () { downloadApk(apk.id); };
+      }
+
+      function compressImage(file) {
+        return new Promise(function (resolve, reject) {
+          var url = URL.createObjectURL(file);
+          var img = new Image();
+          img.onload = function () {
+            var maxW = 900;
+            var scale = img.width > maxW ? maxW / img.width : 1;
+            var c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(img.width * scale));
+            c.height = Math.max(1, Math.round(img.height * scale));
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            URL.revokeObjectURL(url);
+            var out = c.toDataURL('image/webp', 0.78);
+            if (out.indexOf('data:image/webp') !== 0) out = c.toDataURL('image/jpeg', 0.78);
+            resolve(out);
+          };
+          img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('Invalid image')); };
+          img.src = url;
+        });
+      }
+
+      function openForm(editingId) {
+        var existing = editingId ? state.apks.find(function (a) { return a.id === editingId; }) : null;
+        var currentBanner = existing ? existing.bannerUrl : PRESETS[0].url;
+        var root = document.getElementById('modal-root');
+        var catOptions = CATEGORIES.map(function (c) {
+          return '<option value="' + esc(c) + '"' + (existing && existing.category === c ? ' selected' : '') + '>' + esc(c) + '</option>';
+        }).join('');
+        var presetBtns = PRESETS.map(function (p) {
+          return '<button type="button" class="preset-btn' + (currentBanner === p.url ? ' selected' : '') + '" data-url="' + esc(p.url) + '" title="' + esc(p.label) + '"><img src="' + esc(p.url) + '" alt="' + esc(p.label) + '" /></button>';
+        }).join('');
+
+        root.innerHTML =
+          '<div class="modal-bg" id="m-bg">' +
+            '<div class="modal" role="dialog" aria-modal="true">' +
+              '<div class="modal-head"><h2>' + (existing ? 'Edit APK Listing' : 'Upload New APK') + '</h2><button type="button" class="btn btn-outline btn-sm" id="m-close">&times;</button></div>' +
+              '<form class="modal-body" id="apk-form">' +
+                '<div class="banner-preview"><img id="f-preview" src="' + esc(safeImg(currentBanner)) + '" alt="Banner preview" /></div>' +
+                '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
+                  '<input type="file" id="f-file" accept="image/jpeg,image/png,image/webp" class="hidden" />' +
+                  '<button type="button" class="btn btn-outline btn-sm" id="f-pick">Pick image from device</button>' +
+                  '<input type="text" id="f-banner-url" class="input font-mono" style="flex:1;min-width:180px;height:34px;font-size:12px;" value="' + esc(currentBanner.indexOf('data:') === 0 ? '' : currentBanner) + '" placeholder="Or paste https:// banner URL" />' +
+                '</div>' +
+                '<div class="preset-grid" id="f-presets">' + presetBtns + '</div>' +
+                '<div class="form-grid" style="margin-top:16px;">' +
+                  '<div class="field"><label>APK name *</label><input id="f-name" class="input" required minlength="2" maxlength="100" value="' + esc(existing ? existing.name : '') + '" placeholder="e.g. Velocity Music Pro" /></div>' +
+                  '<div class="field"><label>Category *</label><select id="f-cat" class="select">' + catOptions + '</select></div>' +
+                  '<div class="field"><label>Version *</label><input id="f-ver" class="input font-mono" required maxlength="32" value="' + esc(existing ? existing.version : 'v1.0.0') + '" /></div>' +
+                  '<div class="field"><label>Size (MB) *</label><input id="f-size" type="number" step="0.1" min="0.1" required class="input font-mono" value="' + esc(existing ? existing.sizeMb : '42.5') + '" /></div>' +
+                  '<div class="field"><label>Developer</label><input id="f-dev" class="input" maxlength="80" value="' + esc(existing ? existing.developer : '') + '" placeholder="Studio name" /></div>' +
+                  '<div class="field"><label>Minimum Android</label><input id="f-android" class="input" maxlength="30" value="' + esc(existing ? existing.minAndroid : 'Android 9.0+') + '" /></div>' +
+                  '<div class="field"><label>Package identifier</label><input id="f-pkg" class="input font-mono" maxlength="140" value="' + esc(existing ? existing.packageName : '') + '" placeholder="com.studio.app" /></div>' +
+                  '<div class="field"><label>Direct APK URL (optional)</label><input id="f-dl" type="url" class="input font-mono" maxlength="500" value="' + esc(existing ? existing.downloadUrl : '') + '" placeholder="https://example.com/app.apk" /></div>' +
+                '</div>' +
+                '<div class="field" style="margin-top:14px;"><label>Description *</label><textarea id="f-desc" rows="3" class="textarea" required minlength="10" maxlength="800">' + esc(existing ? existing.description : '') + '</textarea></div>' +
+                '<div class="field" style="margin-top:12px;"><label>Release notes</label><input id="f-log" class="input" maxlength="500" value="' + esc(existing ? existing.changelog : '') + '" placeholder="Bug fixes and performance updates" /></div>' +
+                '<div class="check-bar">' +
+                  '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="f-slider"' + (existing && existing.isSlider ? ' checked' : '') + ' /> Show in Hero Slider</label>' +
+                  '<label style="display:flex;align-items:center;gap:8px;">Order <input type="number" id="f-order" min="0" max="1000" class="input font-mono" style="width:76px;height:32px;" value="' + esc(existing ? existing.sliderOrder : 10) + '" /></label>' +
+                '</div>' +
+                '<div class="modal-foot">' +
+                  '<button type="button" class="btn btn-outline" id="f-cancel">Cancel</button>' +
+                  '<button type="submit" class="btn btn-primary">' + (existing ? 'Save Changes' : 'Publish APK') + '</button>' +
+                '</div>' +
+              '</form>' +
+            '</div>' +
+          '</div>';
+
+        var close = function () { root.innerHTML = ''; };
+        document.getElementById('m-close').onclick = close;
+        document.getElementById('f-cancel').onclick = close;
+        document.getElementById('m-bg').onclick = function (e) { if (e.target.id === 'm-bg') close(); };
+        var preview = document.getElementById('f-preview');
+        var urlInput = document.getElementById('f-banner-url');
+        var updateSelected = function (val) {
+          currentBanner = val;
+          preview.src = safeImg(val);
+          document.querySelectorAll('#f-presets .preset-btn').forEach(function (b) {
+            b.classList.toggle('selected', b.getAttribute('data-url') === val);
+          });
+        };
+        document.querySelectorAll('#f-presets .preset-btn').forEach(function (b) {
+          b.onclick = function () {
+            var u = b.getAttribute('data-url');
+            urlInput.value = u;
+            updateSelected(u);
+          };
+        });
+        urlInput.oninput = function () { if (urlInput.value.trim()) updateSelected(urlInput.value.trim()); };
+        document.getElementById('f-pick').onclick = function () { document.getElementById('f-file').click(); };
+        document.getElementById('f-file').onchange = function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { showToast('Pick a JPG, PNG, or WebP image.'); return; }
+          compressImage(file).then(function (dataUrl) {
+            urlInput.value = '';
+            updateSelected(dataUrl);
+          }).catch(function () { showToast('Could not read image.'); });
+        };
+        document.getElementById('apk-form').onsubmit = function (e) {
+          e.preventDefault();
+          var name = document.getElementById('f-name').value.trim();
+          var dl = document.getElementById('f-dl').value.trim();
+          if (dl && !/^https?:\/\//i.test(dl)) { showToast('Download URL must start with https://'); return; }
+          var item = {
+            id: existing ? existing.id : ((name.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 36) || 'apk') + '-' + Math.random().toString(36).slice(2, 7)),
+            name: name,
+            category: document.getElementById('f-cat').value,
+            version: document.getElementById('f-ver').value.trim(),
+            sizeMb: Math.round(Number(document.getElementById('f-size').value) * 10) / 10,
+            developer: document.getElementById('f-dev').value.trim() || 'Independent',
+            minAndroid: document.getElementById('f-android').value.trim() || 'Android 9.0+',
+            packageName: document.getElementById('f-pkg').value.trim() || ('com.pakvault.' + name.toLowerCase().replace(/[^a-z0-9]+/g, '')),
+            downloadUrl: dl,
+            bannerUrl: safeImg(currentBanner),
+            description: document.getElementById('f-desc').value.trim(),
+            changelog: document.getElementById('f-log').value.trim() || 'Initial release package.',
+            isSlider: document.getElementById('f-slider').checked,
+            sliderOrder: Math.max(0, Math.floor(Number(document.getElementById('f-order').value) || 0)),
+            isFeatured: true,
+            downloads: existing ? existing.downloads : 0,
+            updatedAt: new Date().toISOString()
+          };
+          if (existing) {
+            state.apks = state.apks.map(function (a) { return a.id === existing.id ? item : a; });
+            showToast('Updated ' + item.name);
+          } else {
+            state.apks = [item].concat(state.apks);
+            showToast('Published ' + item.name);
+          }
+          saveLocal();
+          close();
+          render();
+        };
+      }
+
+      function confirmDelete(id) {
+        var apk = state.apks.find(function (a) { return a.id === id; });
+        if (!apk) return;
+        var root = document.getElementById('modal-root');
+        root.innerHTML =
+          '<div class="modal-bg" id="m-bg"><div class="modal" style="max-width:420px;">' +
+            '<div class="modal-body">' +
+              '<h2 style="margin:0;font-size:18px;">Delete ' + esc(apk.name) + '?</h2>' +
+              '<p style="margin:8px 0 0;font-size:14px;color:var(--muted);">This removes the listing from the storefront and hero slider immediately.</p>' +
+              '<div class="modal-foot"><button type="button" class="btn btn-outline" id="d-cancel">Cancel</button><button type="button" class="btn btn-danger" id="d-ok">Delete APK</button></div>' +
+            '</div>' +
+          '</div></div>';
+        document.getElementById('d-cancel').onclick = function () { root.innerHTML = ''; };
+        document.getElementById('m-bg').onclick = function (e) { if (e.target.id === 'm-bg') root.innerHTML = ''; };
+        document.getElementById('d-ok').onclick = function () {
+          state.apks = state.apks.filter(function (a) { return a.id !== id; });
+          saveLocal();
+          root.innerHTML = '';
+          showToast('Deleted ' + apk.name);
+          render();
+        };
+      }
+
+      function renderStorefront() {
+        var slides = state.apks.filter(function (a) { return a.isSlider; }).sort(function (a, b) { return a.sliderOrder - b.sliderOrder; });
+        if (!slides.length) slides = state.apks.slice(0, 3);
+        var idx = slides.length ? state.activeSlide % slides.length : 0;
+        var heroEl = document.getElementById('hero-slider');
+        if (slides.length) {
+          var s = slides[idx];
+          var dots = slides.map(function (item, i) {
+            return '<button type="button" class="dot' + (i === idx ? ' active' : '') + '" data-dot="' + i + '" aria-label="Slide ' + (i + 1) + '"></button>';
+          }).join('');
+          heroEl.innerHTML =
+            '<div class="slider-stage">' +
+              '<img src="' + esc(safeImg(s.bannerUrl)) + '" alt="' + esc(s.name) + '" />' +
+              '<div class="slider-scrim"></div>' +
+              '<div class="slider-content">' +
+                '<div class="slider-meta"><span>' + esc(s.category) + '</span><span>&middot;</span><span class="font-mono">' + esc(s.version) + '</span><span>&middot;</span><span class="font-mono">' + esc(fmtSize(s.sizeMb)) + '</span><span>&middot;</span><span class="font-mono">' + esc(fmtDl(s.downloads)) + ' downloads</span></div>' +
+                '<h1 class="slider-title">' + esc(s.name) + '</h1>' +
+                '<p class="slider-desc">' + esc(s.description) + '</p>' +
+                '<div class="slider-actions">' +
+                  '<button type="button" class="btn btn-primary" data-dl="' + esc(s.id) + '">Download APK</button>' +
+                  '<button type="button" class="btn btn-ghost-dark" data-detail="' + esc(s.id) + '">View Details</button>' +
+                '</div>' +
+              '</div>' +
+              (slides.length > 1 ? '<div class="slider-arrows"><button type="button" class="arrow-btn" id="sl-prev" aria-label="Previous">&#8249;</button><button type="button" class="arrow-btn" id="sl-next" aria-label="Next">&#8250;</button></div>' : '') +
+            '</div>' +
+            (slides.length > 1 ? '<div class="slider-bar"><div class="slider-dots">' + dots + '</div><span class="font-mono" style="font-size:12px;color:var(--subtle);">' + String(idx + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0') + '</span></div>' : '');
+
+          var prev = document.getElementById('sl-prev');
+          var next = document.getElementById('sl-next');
+          if (prev) prev.onclick = function () { state.activeSlide = (idx - 1 + slides.length) % slides.length; renderStorefront(); };
+          if (next) next.onclick = function () { state.activeSlide = (idx + 1) % slides.length; renderStorefront(); };
+          heroEl.querySelectorAll('[data-dot]').forEach(function (b) {
+            b.onclick = function () { state.activeSlide = Number(b.getAttribute('data-dot')); renderStorefront(); };
+          });
+        } else {
+          heroEl.innerHTML = '';
+        }
+
+        document.getElementById('categories').innerHTML = ['All'].concat(CATEGORIES).map(function (c) {
+          return '<button type="button" class="cat-btn' + (state.category === c ? ' active' : '') + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>';
+        }).join('');
+        document.querySelectorAll('[data-cat]').forEach(function (b) {
+          b.onclick = function () { state.category = b.getAttribute('data-cat'); renderStorefront(); };
+        });
+
+        var q = state.search.trim().toLowerCase();
+        var filtered = state.apks.filter(function (a) {
+          var mc = state.category === 'All' || a.category === state.category;
+          var mq = !q || a.name.toLowerCase().indexOf(q) !== -1 || a.developer.toLowerCase().indexOf(q) !== -1 || a.category.toLowerCase().indexOf(q) !== -1;
+          return mc && mq;
+        }).slice();
+        filtered.sort(function (a, b) {
+          if (state.sort === 'downloads') return (b.downloads || 0) - (a.downloads || 0);
+          if (state.sort === 'size-asc') return (a.sizeMb || 0) - (b.sizeMb || 0);
+          if (state.sort === 'name') return a.name.localeCompare(b.name);
+          return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
+        });
+
+        var grid = document.getElementById('apk-grid');
+        if (!filtered.length) {
+          grid.innerHTML = '<div style="grid-column:1/-1;background:#fff;border:1px solid var(--border);border-radius:12px;padding:48px 20px;text-align:center;"><strong>No matching APKs found</strong><p style="color:var(--muted);font-size:14px;">Try another search or category.</p></div>';
+        } else {
+          grid.innerHTML = filtered.map(function (a) {
+            return '<article class="card">' +
+              '<button type="button" class="card-img" data-detail="' + esc(a.id) + '" aria-label="Inspect ' + esc(a.name) + '"><img src="' + esc(safeImg(a.bannerUrl)) + '" alt="' + esc(a.name) + '" /></button>' +
+              '<div class="card-body">' +
+                '<div class="card-meta"><span>' + esc(a.category) + '</span><span>&middot;</span><span class="font-mono">' + esc(a.version) + '</span></div>' +
+                '<button type="button" class="card-title" data-detail="' + esc(a.id) + '">' + esc(a.name) + '</button>' +
+                '<p class="card-desc">' + esc(a.description) + '</p>' +
+                '<div class="card-foot">' +
+                  '<div class="card-stats font-mono"><span>' + esc(fmtSize(a.sizeMb)) + '</span><span>&middot;</span><span>' + esc(fmtDl(a.downloads)) + ' DL</span></div>' +
+                  '<button type="button" class="btn btn-primary btn-sm" data-dl="' + esc(a.id) + '">Download</button>' +
+                '</div>' +
+              '</div>' +
+            '</article>';
+          }).join('');
+        }
+
+        document.querySelectorAll('[data-dl]').forEach(function (b) { b.onclick = function () { downloadApk(b.getAttribute('data-dl')); }; });
+        document.querySelectorAll('[data-detail]').forEach(function (b) { b.onclick = function () { openDetail(b.getAttribute('data-detail')); }; });
+      }
+
+      function renderAdmin() {
+        var slides = state.apks.filter(function (a) { return a.isSlider; }).sort(function (a, b) { return a.sliderOrder - b.sliderOrder; });
+        var nonSlides = state.apks.filter(function (a) { return !a.isSlider; });
+        var totalDl = state.apks.reduce(function (s, a) { return s + (a.downloads || 0); }, 0);
+        var totalMb = state.apks.reduce(function (s, a) { return s + (a.sizeMb || 0); }, 0);
+
+        document.getElementById('admin-kpis').innerHTML =
+          '<div class="kpi"><p class="kpi-label">Published APKs</p><p class="kpi-val font-mono">' + state.apks.length + '</p></div>' +
+          '<div class="kpi"><p class="kpi-label">Active Slides</p><p class="kpi-val font-mono">' + slides.length + '</p></div>' +
+          '<div class="kpi"><p class="kpi-label">Total Downloads</p><p class="kpi-val font-mono">' + esc(fmtDl(totalDl)) + '</p></div>' +
+          '<div class="kpi"><p class="kpi-label">Catalog Size</p><p class="kpi-val font-mono">' + esc(fmtSize(totalMb)) + '</p></div>';
+
+        document.getElementById('tab-list').classList.toggle('active', state.adminTab === 'list');
+        document.getElementById('tab-slider').classList.toggle('active', state.adminTab === 'slider');
+        document.getElementById('tab-slider').textContent = 'Hero Slider (' + slides.length + ')';
+        document.getElementById('admin-filters').classList.toggle('hidden', state.adminTab !== 'list');
+        document.getElementById('admin-list-panel').classList.toggle('hidden', state.adminTab !== 'list');
+        document.getElementById('admin-slider-panel').classList.toggle('hidden', state.adminTab !== 'slider');
+
+        var q = state.adminSearch.trim().toLowerCase();
+        var rows = state.apks.filter(function (a) {
+          var mc = state.adminCat === 'All' || a.category === state.adminCat;
+          var mq = !q || a.name.toLowerCase().indexOf(q) !== -1 || a.version.toLowerCase().indexOf(q) !== -1;
+          return mc && mq;
+        }).map(function (a) {
+          return '<tr>' +
+            '<td><div class="tbl-app"><img class="tbl-thumb" src="' + esc(safeImg(a.bannerUrl)) + '" alt="' + esc(a.name) + '" /><div><div style="font-weight:600;">' + esc(a.name) + '</div><div class="font-mono" style="font-size:12px;color:var(--subtle);">' + esc(a.packageName) + '</div></div></div></td>' +
+            '<td>' + esc(a.category) + '</td>' +
+            '<td class="font-mono" style="font-size:12px;">' + esc(a.version) + '</td>' +
+            '<td class="font-mono" style="font-size:12px;text-align:right;">' + esc(fmtSize(a.sizeMb)) + '</td>' +
+            '<td class="font-mono" style="font-size:12px;text-align:right;">' + esc(fmtDl(a.downloads)) + '</td>' +
+            '<td><button type="button" class="btn btn-sm ' + (a.isSlider ? 'btn-outline" style="border-color:var(--accent);color:var(--accent);background:#ecfdf5;"' : 'btn-outline"') + ' data-toggle-slide="' + esc(a.id) + '">' + (a.isSlider ? 'In Slider' : 'Add Slide') + '</button></td>' +
+            '<td style="text-align:right;white-space:nowrap;"><button type="button" class="btn btn-outline btn-sm" data-edit="' + esc(a.id) + '" style="margin-right:6px;">Edit</button><button type="button" class="btn btn-danger-outline btn-sm" data-del="' + esc(a.id) + '">Delete</button></td>' +
+          '</tr>';
+        }).join('');
+
+        document.getElementById('admin-list-panel').innerHTML =
+          '<div class="table-scroll"><table><thead><tr><th>APK</th><th>Category</th><th>Version</th><th style="text-align:right;">Size</th><th style="text-align:right;">Downloads</th><th>Slider</th><th style="text-align:right;">Actions</th></tr></thead><tbody>' +
+          (rows || '<tr><td colspan="7" style="text-align:center;padding:36px;color:var(--subtle);">No APKs match your filter.</td></tr>') +
+          '</tbody></table></div>';
+
+        var activeHtml = slides.map(function (s, i) {
+          return '<div class="slide-card">' +
+            '<img src="' + esc(safeImg(s.bannerUrl)) + '" alt="' + esc(s.name) + '" />' +
+            '<div style="flex:1;min-width:0;"><div class="font-mono" style="font-size:12px;color:var(--subtle);">Slide ' + String(i + 1).padStart(2, '0') + ' &middot; ' + esc(s.category) + ' &middot; ' + esc(s.version) + '</div><div style="font-weight:600;margin-top:4px;">' + esc(s.name) + '</div></div>' +
+            '<div style="display:flex;gap:6px;flex-shrink:0;">' +
+              '<button type="button" class="btn btn-outline btn-sm" data-move-up="' + esc(s.id) + '"' + (i === 0 ? ' disabled' : '') + '>&uarr;</button>' +
+              '<button type="button" class="btn btn-outline btn-sm" data-move-down="' + esc(s.id) + '"' + (i === slides.length - 1 ? ' disabled' : '') + '>&darr;</button>' +
+              '<button type="button" class="btn btn-danger-outline btn-sm" data-toggle-slide="' + esc(s.id) + '">Remove</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        var availHtml = nonSlides.map(function (a) {
+          return '<div class="slide-card" style="padding:10px 12px;">' +
+            '<img src="' + esc(safeImg(a.bannerUrl)) + '" alt="' + esc(a.name) + '" style="width:56px;height:38px;" />' +
+            '<div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:600;">' + esc(a.name) + '</div><div class="font-mono" style="font-size:12px;color:var(--subtle);">' + esc(fmtSize(a.sizeMb)) + '</div></div>' +
+            '<button type="button" class="btn btn-primary btn-sm" data-toggle-slide="' + esc(a.id) + '">Add</button>' +
+          '</div>';
+        }).join('');
+
+        document.getElementById('admin-slider-panel').innerHTML =
+          '<div><h2 style="margin:0 0 12px;font-size:16px;">Active Homepage Slides</h2>' + (activeHtml || '<div class="notice">No slides selected yet.</div>') + '</div>' +
+          '<div><h2 style="margin:0 0 12px;font-size:16px;">Available to Add</h2>' + (availHtml || '<div class="notice">All APKs are in the slider.</div>') + '</div>';
+
+        document.querySelectorAll('[data-edit]').forEach(function (b) { b.onclick = function () { openForm(b.getAttribute('data-edit')); }; });
+        document.querySelectorAll('[data-del]').forEach(function (b) { b.onclick = function () { confirmDelete(b.getAttribute('data-del')); }; });
+        document.querySelectorAll('[data-toggle-slide]').forEach(function (b) {
+          b.onclick = function () {
+            var id = b.getAttribute('data-toggle-slide');
+            state.apks = state.apks.map(function (a) { return a.id === id ? Object.assign({}, a, { isSlider: !a.isSlider }) : a; });
+            saveLocal();
+            render();
+          };
+        });
+        document.querySelectorAll('[data-move-up]').forEach(function (b) {
+          b.onclick = function () { reorder(b.getAttribute('data-move-up'), -1); };
+        });
+        document.querySelectorAll('[data-move-down]').forEach(function (b) {
+          b.onclick = function () { reorder(b.getAttribute('data-move-down'), 1); };
+        });
+      }
+
+      function reorder(id, dir) {
+        var ordered = state.apks.filter(function (a) { return a.isSlider; }).sort(function (a, b) { return a.sliderOrder - b.sliderOrder; });
+        var i = ordered.findIndex(function (a) { return a.id === id; });
+        var j = i + dir;
+        if (i < 0 || j < 0 || j >= ordered.length) return;
+        var tmp = ordered[i]; ordered[i] = ordered[j]; ordered[j] = tmp;
+        ordered.forEach(function (item, idx) { item.sliderOrder = idx + 1; });
+        saveLocal();
+        render();
+      }
+
+      function render() {
+        var isAdmin = state.view === 'admin';
+        document.getElementById('view-storefront').classList.toggle('hidden', isAdmin);
+        document.getElementById('view-admin').classList.toggle('hidden', !isAdmin);
+        document.getElementById('nav-admin').classList.toggle('active-nav', isAdmin);
+        var cta = document.getElementById('header-cta');
+        cta.textContent = isAdmin ? 'View Storefront' : 'Admin Panel';
+        cta.className = isAdmin ? 'btn btn-outline' : 'btn btn-primary';
+        if (isAdmin) renderAdmin(); else renderStorefront();
+      }
+
+      function switchView(next) {
+        state.view = next;
+        window.location.hash = next === 'admin' ? '#admin' : '#storefront';
+        render();
+        window.scrollTo(0, 0);
+      }
+
+      // Wire static controls
+      var adminCat = document.getElementById('admin-cat');
+      CATEGORIES.forEach(function (c) {
+        var opt = document.createElement('option'); opt.value = c; opt.textContent = c; adminCat.appendChild(opt);
+      });
+      document.getElementById('header-cta').onclick = function () { switchView(state.view === 'admin' ? 'storefront' : 'admin'); };
+      document.getElementById('nav-admin').onclick = function () { switchView('admin'); };
+      document.getElementById('footer-admin').onclick = function (e) { e.preventDefault(); switchView('admin'); };
+      document.getElementById('brand-link').onclick = function (e) { e.preventDefault(); switchView('storefront'); };
+      ['nav-featured', 'nav-discover', 'nav-categories'].forEach(function (id) {
+        document.getElementById(id).onclick = function () { state.view = 'storefront'; render(); };
+      });
+      document.getElementById('store-search').oninput = function (e) { state.search = e.target.value; renderStorefront(); };
+      document.getElementById('store-sort').onchange = function (e) { state.sort = e.target.value; renderStorefront(); };
+      document.getElementById('admin-search').oninput = function (e) { state.adminSearch = e.target.value; renderAdmin(); };
+      adminCat.onchange = function (e) { state.adminCat = e.target.value; renderAdmin(); };
+      document.getElementById('tab-list').onclick = function () { state.adminTab = 'list'; renderAdmin(); };
+      document.getElementById('tab-slider').onclick = function () { state.adminTab = 'slider'; renderAdmin(); };
+      document.getElementById('btn-open-upload').onclick = function () { openForm(null); };
+
+      window.addEventListener('hashchange', function () {
+        state.view = window.location.hash === '#admin' ? 'admin' : 'storefront';
+        render();
+      });
+
+      setInterval(function () {
+        if (state.view !== 'storefront') return;
+        var count = state.apks.filter(function (a) { return a.isSlider; }).length;
+        if (count > 1) {
+          state.activeSlide = (state.activeSlide + 1) % count;
+          renderStorefront();
+        }
+      }, 6000);
+
+      render();
+    })();
+  </script>
+</body>
+</html>
