@@ -18,6 +18,11 @@ export interface ApkItem {
   sizeMb: number;
   category: ApkCategory;
   bannerUrl: string;
+  logoUrl: string;
+  screenshots: string[];
+  rating: number;
+  reviewsLabel: string;
+  ageRating: string;
   downloadUrl: string;
   description: string;
   changelog: string;

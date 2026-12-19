@@ -54,13 +54,13 @@
       height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 32px;
     }
     .brand { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
-    nav { display: flex; align-items: center; gap: 28px; font-size: 14px; font-weight: 500; color: var(--muted); }
-    nav button, nav a {
+    nav.top-nav { display: flex; align-items: center; gap: 28px; font-size: 14px; font-weight: 500; color: var(--muted); }
+    nav.top-nav button, nav.top-nav a {
       background: none; border: none; padding: 0; cursor: pointer; color: inherit; white-space: nowrap;
       transition: color 0.15s ease;
     }
-    nav button:hover, nav a:hover { color: var(--ink); }
-    nav .active-nav { color: var(--ink); text-decoration: underline; text-underline-offset: 8px; text-decoration-thickness: 2px; text-decoration-color: var(--accent); }
+    nav.top-nav button:hover, nav.top-nav a:hover { color: var(--ink); }
+    nav.top-nav .active-nav { color: var(--ink); text-decoration: underline; text-underline-offset: 8px; text-decoration-thickness: 2px; text-decoration-color: var(--accent); }
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
       min-height: 40px; padding: 0 16px; border-radius: 8px; font-size: 14px; font-weight: 600;
@@ -68,7 +68,6 @@
     }
     .btn-primary { background: var(--accent); color: #fff; }
     .btn-primary:hover { background: var(--accent-hover); }
-    .btn-dark { background: var(--ink); color: #fff; }
     .btn-outline { background: var(--surface); color: var(--ink); border-color: var(--border-strong); font-weight: 500; }
     .btn-outline:hover { background: #f8fafc; }
     .btn-danger { background: var(--danger); color: #fff; }
@@ -80,101 +79,138 @@
     /* Hero Slider */
     .hero-wrap { padding-top: 28px; }
     .slider-stage {
-      position: relative; width: 100%; aspect-ratio: 16 / 7.5; min-height: 290px;
+      position: relative; width: 100%; aspect-ratio: 16 / 7.5; min-height: 280px;
       border-radius: 16px; overflow: hidden; background: #0f172a;
     }
-    .slider-stage img {
-      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-    }
+    .slider-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .slider-scrim {
       position: absolute; inset: 0;
       background: linear-gradient(to top, rgba(2,6,23,0.92) 0%, rgba(2,6,23,0.48) 55%, rgba(2,6,23,0.12) 100%);
     }
-    .slider-content {
-      position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end;
-      padding: 40px;
-    }
+    .slider-content { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 40px; }
     .slider-meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; font-weight: 500; color: #e2e8f0; }
-    .slider-title {
-      margin: 8px 0 0; font-size: clamp(28px, 3.6vw, 48px); line-height: 1.1; font-weight: 700;
-      color: #fff; letter-spacing: -0.025em; max-width: 680px;
-    }
-    .slider-desc {
-      margin: 10px 0 0; max-width: 580px; font-size: 15px; line-height: 1.55; color: #e2e8f0;
-      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-    }
+    .slider-title { margin: 8px 0 0; font-size: clamp(26px, 3.6vw, 48px); line-height: 1.1; font-weight: 700; color: #fff; letter-spacing: -0.025em; max-width: 680px; }
+    .slider-desc { margin: 10px 0 0; max-width: 580px; font-size: 15px; line-height: 1.55; color: #e2e8f0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .slider-actions { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 12px; }
-    .btn-ghost-dark {
-      background: rgba(15,23,42,0.55); color: #fff; border: 1px solid rgba(255,255,255,0.28);
-      backdrop-filter: blur(4px); font-weight: 500;
-    }
+    .btn-ghost-dark { background: rgba(15,23,42,0.55); color: #fff; border: 1px solid rgba(255,255,255,0.28); backdrop-filter: blur(4px); font-weight: 500; }
     .btn-ghost-dark:hover { background: rgba(15,23,42,0.8); }
     .slider-arrows { position: absolute; right: 40px; bottom: 40px; display: flex; gap: 8px; }
-    .arrow-btn {
-      width: 40px; height: 40px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.28);
-      background: rgba(2,6,23,0.55); color: #fff; cursor: pointer; font-size: 18px;
-    }
-    .arrow-btn:hover { background: rgba(15,23,42,0.85); }
+    .arrow-btn { width: 40px; height: 40px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.28); background: rgba(2,6,23,0.55); color: #fff; cursor: pointer; font-size: 18px; }
     .slider-bar { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; }
     .slider-dots { display: flex; gap: 8px; }
     .dot { height: 6px; width: 14px; border-radius: 999px; background: #cbd5e1; border: none; padding: 0; cursor: pointer; transition: all 0.2s; }
     .dot.active { width: 32px; background: var(--accent); }
     /* Catalog */
-    .section-head {
-      margin-top: 48px; padding-bottom: 20px; border-bottom: 1px solid var(--border);
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px;
-    }
+    .section-head { margin-top: 44px; padding-bottom: 18px; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
     .section-head h2 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
     .section-head p { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
     .controls { display: flex; flex-wrap: wrap; gap: 10px; }
-    .input, .select, .textarea {
-      height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border-strong);
-      background: var(--surface); color: var(--ink); font-size: 14px; outline: none;
-    }
+    .input, .select, .textarea { height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink); font-size: 14px; outline: none; }
     .textarea { height: auto; padding: 10px 12px; width: 100%; resize: vertical; }
-    .input:focus, .select:focus, .textarea:focus {
-      border-color: var(--accent); box-shadow: 0 0 0 3px rgba(4,120,87,0.12);
-    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(4,120,87,0.12); }
     .cats { margin-top: 18px; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
-    .cat-btn {
-      min-height: 38px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border);
-      background: var(--surface); color: var(--muted); font-size: 14px; font-weight: 500;
-      cursor: pointer; white-space: nowrap;
-    }
+    .cat-btn { min-height: 38px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; }
     .cat-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
-    .grid {
-      margin: 24px 0 64px; display: grid; gap: 24px;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-    .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      overflow: hidden; display: flex; flex-direction: column; transition: transform 0.18s ease, border-color 0.18s ease;
-    }
+    .grid { margin: 24px 0 64px; display: grid; gap: 24px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; transition: transform 0.18s ease, border-color 0.18s ease; }
     .card:hover { transform: translateY(-2px); border-color: var(--border-strong); }
     .card-img { aspect-ratio: 16 / 9; width: 100%; background: #0f172a; overflow: hidden; cursor: pointer; border: none; padding: 0; display: block; }
     .card-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .card-body { padding: 18px 20px; display: flex; flex-direction: column; flex: 1; }
     .card-meta { font-size: 12px; color: var(--subtle); display: flex; gap: 6px; }
-    .card-title {
-      margin: 6px 0 0; font-size: 18px; font-weight: 600; color: var(--ink); cursor: pointer;
-      background: none; border: none; padding: 0; text-align: left; letter-spacing: -0.015em;
-    }
+    .card-title { margin: 6px 0 0; font-size: 18px; font-weight: 600; color: var(--ink); cursor: pointer; background: none; border: none; padding: 0; text-align: left; letter-spacing: -0.015em; }
     .card-title:hover { color: var(--accent); }
-    .card-desc {
-      margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); flex: 1;
-      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-    }
-    .card-foot {
-      margin-top: 18px; padding-top: 14px; border-top: 1px solid #f1f5f9;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    }
+    .card-desc { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); flex: 1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .card-foot { margin-top: 18px; padding-top: 14px; border-top: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .card-stats { font-size: 12px; color: var(--subtle); display: flex; gap: 6px; }
+    /* Play Store Dark Detail Screen (Matches Attached Screenshot) */
+    .ps-overlay {
+      position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.72);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .ps-sheet {
+      background: #131417; color: #e8eaed; width: 100%; height: 100%;
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .ps-topbar {
+      height: 56px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 12px;
+    }
+    .ps-icon-btn {
+      width: 40px; height: 40px; border-radius: 999px; border: none; background: transparent;
+      color: #e8eaed; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 20px;
+    }
+    .ps-icon-btn:hover { background: rgba(255,255,255,0.08); }
+    .ps-scroll { flex: 1; overflow-y: auto; padding: 6px 20px 28px; }
+    .ps-head { display: flex; align-items: flex-start; gap: 16px; margin-top: 4px; }
+    .ps-logo {
+      width: 72px; height: 72px; border-radius: 18px; overflow: hidden; flex-shrink: 0;
+      border: 1px solid #2c2d33; background: #1e1f24;
+    }
+    .ps-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ps-title { margin: 0; font-size: 23px; line-height: 1.2; font-weight: 600; color: #f1f3f4; letter-spacing: -0.015em; }
+    .ps-dev { margin: 5px 0 0; font-size: 14px; font-weight: 500; color: #a8c7fa; }
+    .ps-sub { margin: 3px 0 0; font-size: 12px; color: #9aa0a6; }
+    .ps-stats {
+      margin-top: 24px; display: flex; align-items: center; overflow-x: auto; padding-bottom: 4px;
+    }
+    .ps-stat {
+      flex: 1; min-width: 82px; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 8px;
+    }
+    .ps-stat-val { font-size: 14px; font-weight: 600; color: #f1f3f4; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+    .ps-stat-lbl { font-size: 11px; color: #9aa0a6; margin-top: 4px; white-space: nowrap; }
+    .ps-div { width: 1px; height: 28px; background: #2f3136; flex-shrink: 0; }
+    .ps-age-box {
+      display: inline-flex; align-items: center; justify-content: center; height: 18px; padding: 0 4px;
+      border: 1.5px solid #e8eaed; border-radius: 3px; font-size: 10px; font-weight: 700; color: #f1f3f4; line-height: 1;
+    }
+    .ps-install {
+      margin-top: 24px; width: 100%; min-height: 46px; border-radius: 999px; border: none;
+      background: #a8c7fa; color: #062e6f; font-size: 15px; font-weight: 600; cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .ps-install:hover { background: #c2d8fc; }
+    .ps-shots {
+      margin: 22px -20px 0; padding: 0 20px 8px; display: flex; gap: 12px;
+      overflow-x: auto; scroll-snap-type: x mandatory;
+    }
+    .ps-shot {
+      flex: 0 0 54%; min-width: 165px; max-width: 205px; aspect-ratio: 9 / 16;
+      border-radius: 12px; overflow: hidden; border: 1px solid #2c2d33; background: #1e1f24;
+      scroll-snap-align: start; padding: 0; cursor: pointer;
+    }
+    .ps-shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ps-about-head {
+      margin-top: 22px; width: 100%; background: none; border: none; padding: 0; color: #f1f3f4;
+      display: flex; align-items: center; justify-content: space-between; cursor: pointer; text-align: left;
+    }
+    .ps-about-head h3 { margin: 0; font-size: 18px; font-weight: 600; }
+    .ps-about-text { margin: 12px 0 0; font-size: 15px; line-height: 1.55; color: #c4c7c5; white-space: pre-line; }
+    .ps-extra { margin-top: 20px; padding-top: 16px; border-top: 1px solid #2c2d33; display: grid; gap: 10px; }
+    .ps-info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .ps-info-card { background: #1e1f24; border-radius: 12px; padding: 12px; }
+    .ps-bottom-nav {
+      height: 64px; flex-shrink: 0; display: grid; grid-template-columns: repeat(4, 1fr);
+      background: #1a1c20; border-top: 1px solid #26282e; padding: 0 8px;
+    }
+    .ps-bnav-btn {
+      background: none; border: none; color: #c4c7c5; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 500; cursor: pointer;
+    }
+    .ps-bnav-btn.active { color: #a8c7fa; }
+    .ps-bnav-pill {
+      display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 28px; border-radius: 999px;
+    }
+    .ps-bnav-btn.active .ps-bnav-pill { background: #004a77; color: #c2e7ff; }
+    @media (min-width: 640px) {
+      .ps-overlay { padding: 18px; }
+      .ps-sheet { max-width: 460px; height: auto; max-height: 92vh; border-radius: 24px; border: 1px solid #2c2d33; box-shadow: 0 28px 80px rgba(0,0,0,0.6); }
+    }
+    /* Lightbox */
+    .lb-bg { position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,0.95); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .lb-img { max-height: 86vh; max-width: min(92vw, 480px); border-radius: 14px; border: 1px solid rgba(255,255,255,0.16); object-fit: contain; }
     /* Admin */
     .admin-wrap { padding: 36px 0 64px; }
-    .admin-head {
-      padding-bottom: 20px; border-bottom: 1px solid var(--border);
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px;
-    }
+    .admin-head { padding-bottom: 20px; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
     .admin-head h1 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
     .admin-head p { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
     .kpi-grid { margin-top: 22px; display: grid; gap: 16px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -192,30 +228,26 @@
     td { padding: 12px 16px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
     tr:last-child td { border-bottom: none; }
     .tbl-app { display: flex; align-items: center; gap: 12px; min-width: 220px; }
-    .tbl-thumb { width: 64px; height: 42px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border); background: #0f172a; flex-shrink: 0; }
+    .tbl-thumb { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); background: #0f172a; flex-shrink: 0; }
     .slide-grid { margin-top: 18px; display: grid; gap: 28px; grid-template-columns: 2fr 1fr; }
-    .slide-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      padding: 14px; display: flex; gap: 14px; align-items: center; margin-bottom: 12px;
-    }
-    .slide-card img { width: 150px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; flex-shrink: 0; border: 1px solid var(--border); }
+    .slide-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
+    .slide-card img { width: 140px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; flex-shrink: 0; border: 1px solid var(--border); }
     .notice { margin-top: 18px; padding: 12px 16px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); font-size: 13px; color: var(--muted); }
-    /* Modal */
-    .modal-bg {
-      position: fixed; inset: 0; z-index: 60; background: rgba(2,6,23,0.58);
-      backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; padding: 16px;
-    }
-    .modal {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      max-width: 680px; width: 100%; max-height: 92vh; overflow-y: auto; box-shadow: 0 24px 60px rgba(2,6,23,0.28);
-    }
-    .modal-head {
-      position: sticky; top: 0; background: var(--surface); z-index: 2;
-      padding: 16px 24px; border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between;
-    }
+    /* Upload / Edit Form Modal */
+    .modal-bg { position: fixed; inset: 0; z-index: 60; background: rgba(2,6,23,0.58); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; max-width: 700px; width: 100%; max-height: 92vh; overflow-y: auto; box-shadow: 0 24px 60px rgba(2,6,23,0.28); }
+    .modal-head { position: sticky; top: 0; background: var(--surface); z-index: 2; padding: 16px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
     .modal-head h2 { margin: 0; font-size: 20px; font-weight: 700; }
     .modal-body { padding: 20px 24px 24px; }
+    .logo-box { display: flex; gap: 14px; align-items: center; background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 18px; }
+    .logo-prev { width: 72px; height: 72px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); background: #fff; flex-shrink: 0; }
+    .logo-prev img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .shots-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+    .shot-slot { position: relative; aspect-ratio: 9 / 14; border-radius: 10px; border: 1.5px dashed var(--border-strong); background: #f8fafc; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .shot-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .shot-pick-btn { width: 100%; height: 100%; background: none; border: none; color: var(--subtle); font-size: 12px; font-weight: 500; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+    .shot-pick-btn:hover { background: #f1f5f9; color: var(--ink); }
+    .shot-x { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border-radius: 999px; border: none; background: rgba(2,6,23,0.75); color: #fff; cursor: pointer; font-size: 14px; line-height: 1; }
     .form-grid { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .field label { display: block; font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 6px; }
     .field .input, .field .select { width: 100%; }
@@ -229,11 +261,7 @@
     .modal-foot { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
     footer { background: var(--surface); border-top: 1px solid var(--border); padding: 28px 0; font-size: 14px; color: var(--subtle); }
     .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
-    .toast {
-      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 80;
-      background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 8px; font-size: 14px; font-weight: 500;
-      box-shadow: 0 10px 30px rgba(2,6,23,0.25);
-    }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 90; background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 8px; font-size: 14px; font-weight: 500; box-shadow: 0 10px 30px rgba(2,6,23,0.25); }
     .hidden { display: none !important; }
     @media (max-width: 960px) {
       .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -241,10 +269,12 @@
       .slide-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 640px) {
-      nav { display: none; }
+      nav.top-nav { display: none; }
       .grid { grid-template-columns: 1fr; }
       .form-grid { grid-template-columns: 1fr; }
+      .shots-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .preset-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .logo-box { flex-direction: column; align-items: flex-start; }
       .slider-content { padding: 22px; }
       .slider-arrows { display: none; }
       .slider-stage { aspect-ratio: 16 / 11; }
@@ -257,7 +287,7 @@
   <header>
     <div class="container header-inner">
       <a href="#storefront" class="brand font-display" id="brand-link">PakVault</a>
-      <nav aria-label="Primary">
+      <nav class="top-nav" aria-label="Primary">
         <a href="#featured" id="nav-featured">Featured</a>
         <a href="#catalog" id="nav-discover">Discover</a>
         <a href="#categories" id="nav-categories">Categories</a>
@@ -268,7 +298,6 @@
   </header>
 
   <main>
-    <!-- Public Storefront View -->
     <div id="view-storefront" class="container">
       <section id="featured" class="hero-wrap" aria-label="Featured APK slider">
         <div id="hero-slider"></div>
@@ -295,16 +324,14 @@
       </section>
     </div>
 
-    <!-- Direct Admin Panel View (No Sign-Up / Login Required) -->
     <div id="view-admin" class="container admin-wrap hidden">
       <div class="admin-head">
         <div>
           <h1>Catalog Manager</h1>
-          <p>Upload APKs, pick banner images, edit details, and control the homepage slider directly.</p>
+          <p>Upload APKs with app logo, 4 slider images, banner, MB size, and direct download link.</p>
         </div>
         <button type="button" class="btn btn-primary" id="btn-open-upload">+ Upload APK</button>
       </div>
-      <div id="admin-notice" class="notice hidden"></div>
       <div id="admin-kpis" class="kpi-grid"></div>
       <div class="tabs-row">
         <div class="seg-tabs">
@@ -335,6 +362,7 @@
   </footer>
 
   <div id="modal-root"></div>
+  <div id="lightbox-root"></div>
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script>
@@ -353,7 +381,16 @@
         {
           id: 'apex-drift-gt', name: 'Apex Drift GT', packageName: 'com.nordline.apexdrift',
           developer: 'Nordline Interactive', version: 'v3.8.2', sizeMb: 412.6, category: 'Games',
-          bannerUrl: './public/images/banner-neon-racer.jpg', downloadUrl: '',
+          bannerUrl: './public/images/banner-neon-racer.jpg',
+          logoUrl: './public/images/banner-neon-racer.jpg',
+          screenshots: [
+            './public/images/banner-neon-racer.jpg',
+            './public/images/banner-video-editor.jpg',
+            './public/images/banner-photo-studio.jpg',
+            './public/images/banner-sound-wave.jpg'
+          ],
+          rating: 4.7, reviewsLabel: '124K reviews', ageRating: '3+',
+          downloadUrl: '',
           description: 'High-framerate coastal mountain racing with dynamic wet-asphalt physics, offline time trials, and custom controller mapping.',
           changelog: 'Added dusk coastal track, improved 90fps frame pacing, and reduced APK bundle size by 18 MB.',
           minAndroid: 'Android 10.0+', isSlider: true, sliderOrder: 1, isFeatured: true, downloads: 18420,
@@ -362,7 +399,16 @@
         {
           id: 'luma-raw-camera', name: 'Luma RAW Studio', packageName: 'studio.luma.rawcam',
           developer: 'Luma Optics Lab', version: 'v2.14.0', sizeMb: 64.2, category: 'Photography',
-          bannerUrl: './public/images/banner-photo-studio.jpg', downloadUrl: '',
+          bannerUrl: './public/images/banner-photo-studio.jpg',
+          logoUrl: './public/images/banner-photo-studio.jpg',
+          screenshots: [
+            './public/images/banner-photo-studio.jpg',
+            './public/images/banner-fitness-tracker.jpg',
+            './public/images/banner-video-editor.jpg',
+            './public/images/banner-cloud-vault.jpg'
+          ],
+          rating: 4.6, reviewsLabel: '82K reviews', ageRating: '3+',
+          downloadUrl: '',
           description: 'Manual shutter, focus peaking, DNG capture, and precision color grading curves designed for mobile photographers.',
           changelog: 'New optical prism LUT pack, faster HDR merge pipeline, and histogram clipping warnings.',
           minAndroid: 'Android 11.0+', isSlider: true, sliderOrder: 2, isFeatured: true, downloads: 12950,
@@ -371,7 +417,16 @@
         {
           id: 'framecut-pro', name: 'FrameCut Editor', packageName: 'io.framecut.mobile',
           developer: 'FrameCut Tools', version: 'v5.1.4', sizeMb: 128.5, category: 'Media',
-          bannerUrl: './public/images/banner-video-editor.jpg', downloadUrl: '',
+          bannerUrl: './public/images/banner-video-editor.jpg',
+          logoUrl: './public/images/banner-video-editor.jpg',
+          screenshots: [
+            './public/images/banner-video-editor.jpg',
+            './public/images/banner-sound-wave.jpg',
+            './public/images/banner-photo-studio.jpg',
+            './public/images/banner-neon-racer.jpg'
+          ],
+          rating: 4.5, reviewsLabel: '54K reviews', ageRating: '3+',
+          downloadUrl: '',
           description: 'Multi-track 4K timeline editor with hardware-accelerated exports, keyframe curves, and clean offline project backups.',
           changelog: 'Added magnetic ripple trim, 10-bit export preset, and improved proxy scrubbing speed.',
           minAndroid: 'Android 10.0+', isSlider: true, sliderOrder: 3, isFeatured: true, downloads: 9410,
@@ -380,7 +435,16 @@
         {
           id: 'mono-deck-audio', name: 'MonoDeck Player', packageName: 'com.monodeck.audio',
           developer: 'MonoDeck Acoustics', version: 'v1.9.7', sizeMb: 24.8, category: 'Media',
-          bannerUrl: './public/images/banner-sound-wave.jpg', downloadUrl: '',
+          bannerUrl: './public/images/banner-sound-wave.jpg',
+          logoUrl: './public/images/banner-sound-wave.jpg',
+          screenshots: [
+            './public/images/banner-sound-wave.jpg',
+            './public/images/banner-video-editor.jpg',
+            './public/images/banner-cloud-vault.jpg',
+            './public/images/banner-fitness-tracker.jpg'
+          ],
+          rating: 4.8, reviewsLabel: '41K reviews', ageRating: '3+',
+          downloadUrl: '',
           description: 'Lossless FLAC and WAV audio player featuring a 10-band parametric equalizer, gapless playback, and zero background telemetry.',
           changelog: 'Updated USB DAC exclusive driver and refined rotary gain control response.',
           minAndroid: 'Android 9.0+', isSlider: false, sliderOrder: 4, isFeatured: true, downloads: 7630,
@@ -389,7 +453,16 @@
         {
           id: 'glass-archive-files', name: 'GlassFile Vault', packageName: 'org.glassfile.manager',
           developer: 'GlassFile Open', version: 'v4.0.3', sizeMb: 18.4, category: 'Utilities',
-          bannerUrl: './public/images/banner-cloud-vault.jpg', downloadUrl: '',
+          bannerUrl: './public/images/banner-cloud-vault.jpg',
+          logoUrl: './public/images/banner-cloud-vault.jpg',
+          screenshots: [
+            './public/images/banner-cloud-vault.jpg',
+            './public/images/banner-photo-studio.jpg',
+            './public/images/banner-sound-wave.jpg',
+            './public/images/banner-fitness-tracker.jpg'
+          ],
+          rating: 4.4, reviewsLabel: '63K reviews', ageRating: '3+',
+          downloadUrl: '',
           description: 'Lightweight dual-pane file manager supporting encrypted ZIP/7z archives, LAN transfers, and SHA-256 package checksums.',
           changelog: 'Added instant APK signature inspector and batch archive extraction queue.',
           minAndroid: 'Android 8.1+', isSlider: false, sliderOrder: 5, isFeatured: true, downloads: 15280,
@@ -398,7 +471,16 @@
         {
           id: 'ridge-gps-pace', name: 'RidgeTrack GPS', packageName: 'com.ridgetrack.pace',
           developer: 'Alpine Trail Systems', version: 'v2.6.0', sizeMb: 46.9, category: 'Productivity',
-          bannerUrl: './public/images/banner-fitness-tracker.jpg', downloadUrl: '',
+          bannerUrl: './public/images/banner-fitness-tracker.jpg',
+          logoUrl: './public/images/banner-fitness-tracker.jpg',
+          screenshots: [
+            './public/images/banner-fitness-tracker.jpg',
+            './public/images/banner-neon-racer.jpg',
+            './public/images/banner-photo-studio.jpg',
+            './public/images/banner-cloud-vault.jpg'
+          ],
+          rating: 4.6, reviewsLabel: '29K reviews', ageRating: '3+',
+          downloadUrl: '',
           description: 'Offline topographic route recorder with elevation profiles, GPX import/export, and battery-optimized GPS polling for long hikes.',
           changelog: 'Improved barometric elevation smoothing and added dark trail map contrast mode.',
           minAndroid: 'Android 9.0+', isSlider: false, sliderOrder: 6, isFeatured: false, downloads: 5890,
@@ -416,8 +498,7 @@
         sort: 'latest',
         adminSearch: '',
         adminCat: 'All',
-        firestoreProjectId: null,
-        firestoreApiKey: null
+        savedIds: []
       };
 
       function esc(str) {
@@ -447,18 +528,36 @@
         if (n >= 1000) return (n / 1000).toFixed(1) + 'K';
         return String(Math.floor(n));
       }
+      function hydrateItem(raw) {
+        var banner = safeImg(raw.bannerUrl);
+        var shots = Array.isArray(raw.screenshots)
+          ? raw.screenshots.filter(function (s) { return typeof s === 'string' && s.trim(); }).slice(0, 4).map(safeImg)
+          : [];
+        return Object.assign({}, raw, {
+          bannerUrl: banner,
+          logoUrl: raw.logoUrl ? safeImg(raw.logoUrl) : banner,
+          screenshots: shots,
+          rating: typeof raw.rating === 'number' ? raw.rating : 4.5,
+          reviewsLabel: raw.reviewsLabel || '1.2K reviews',
+          ageRating: raw.ageRating || '3+'
+        });
+      }
       function loadLocal() {
         try {
           var raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             var arr = JSON.parse(raw);
-            if (Array.isArray(arr) && arr.length) return arr;
+            if (Array.isArray(arr) && arr.length) return arr.map(hydrateItem);
           }
         } catch (e) {}
         return SEED_APKS.slice();
       }
       function saveLocal() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.apks)); } catch (e) {}
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.apks));
+        } catch (e) {
+          showToast('Storage full — try smaller images.');
+        }
       }
       var toastTimer;
       function showToast(msg) {
@@ -469,46 +568,25 @@
         toastTimer = setTimeout(function () { el.classList.add('hidden'); }, 3000);
       }
 
-      // Optional live Firestore sync using attached google-services.json
-      fetch('./public/assets/aistudio/google-services__1__5d2377d2.json')
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (cfg) {
-          if (!cfg || !cfg.project_info || !cfg.project_info.project_id) return;
-          state.firestoreProjectId = cfg.project_info.project_id;
-          var key = cfg.client && cfg.client[0] && cfg.client[0].api_key && cfg.client[0].api_key[0] && cfg.client[0].api_key[0].current_key;
-          if (!key) return;
-          state.firestoreApiKey = key;
-          var url = 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(state.firestoreProjectId) + '/databases/(default)/documents/apks?pageSize=100&key=' + encodeURIComponent(key);
-          return fetch(url).then(function (res) {
-            if (!res.ok) throw new Error('rules');
-            return res.json();
-          }).then(function (data) {
-            if (!data || !Array.isArray(data.documents) || !data.documents.length) return;
-            var items = data.documents.map(function (doc) {
-              var f = doc.fields || {};
-              var id = doc.name.split('/').pop();
-              var str = function (k, d) { return f[k] && f[k].stringValue != null ? f[k].stringValue : (d || ''); };
-              var num = function (k, d) { return f[k] ? Number(f[k].doubleValue != null ? f[k].doubleValue : f[k].integerValue || 0) : (d || 0); };
-              var bool = function (k) { return Boolean(f[k] && f[k].booleanValue); };
-              return {
-                id: id, name: str('name', 'APK'), packageName: str('packageName', ''),
-                developer: str('developer', 'Independent'), version: str('version', 'v1.0.0'),
-                sizeMb: num('sizeMb', 0), category: str('category', 'Tools'),
-                bannerUrl: str('bannerUrl', './public/images/banner-neon-racer.jpg'),
-                downloadUrl: str('downloadUrl', ''), description: str('description', ''),
-                changelog: str('changelog', ''), minAndroid: str('minAndroid', 'Android 9.0+'),
-                isSlider: bool('isSlider'), sliderOrder: num('sliderOrder', 10),
-                isFeatured: bool('isFeatured'), downloads: num('downloads', 0),
-                updatedAt: str('updatedAt', new Date().toISOString())
-              };
-            });
-            state.apks = items;
-            saveLocal();
-            render();
-          });
-        }).catch(function () {
-          // Local storage fallback works seamlessly
+      function compressImage(file, maxW, quality) {
+        return new Promise(function (resolve, reject) {
+          var url = URL.createObjectURL(file);
+          var img = new Image();
+          img.onload = function () {
+            var scale = img.width > maxW ? maxW / img.width : 1;
+            var c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(img.width * scale));
+            c.height = Math.max(1, Math.round(img.height * scale));
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            URL.revokeObjectURL(url);
+            var out = c.toDataURL('image/webp', quality);
+            if (out.indexOf('data:image/webp') !== 0) out = c.toDataURL('image/jpeg', quality);
+            resolve(out);
+          };
+          img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('Invalid image')); };
+          img.src = url;
         });
+      }
 
       function downloadApk(id) {
         var apk = state.apks.find(function (a) { return a.id === id; });
@@ -534,68 +612,129 @@
         render();
       }
 
+      function openLightbox(gallery, startIdx) {
+        var idx = startIdx;
+        var lbRoot = document.getElementById('lightbox-root');
+        function draw() {
+          lbRoot.innerHTML =
+            '<div class="lb-bg" id="lb-bg">' +
+              '<button type="button" class="ps-icon-btn" id="lb-x" style="position:absolute;top:16px;right:16px;background:rgba(255,255,255,0.12);">&times;</button>' +
+              (gallery.length > 1 ? '<button type="button" class="ps-icon-btn" id="lb-p" style="position:absolute;left:12px;background:rgba(255,255,255,0.12);">&#8249;</button>' : '') +
+              '<img class="lb-img" src="' + esc(safeImg(gallery[idx])) + '" alt="Screenshot ' + (idx + 1) + '" />' +
+              (gallery.length > 1 ? '<button type="button" class="ps-icon-btn" id="lb-n" style="position:absolute;right:12px;background:rgba(255,255,255,0.12);">&#8250;</button>' : '') +
+            '</div>';
+          document.getElementById('lb-x').onclick = function () { lbRoot.innerHTML = ''; };
+          document.getElementById('lb-bg').onclick = function (e) { if (e.target.id === 'lb-bg') lbRoot.innerHTML = ''; };
+          var lp = document.getElementById('lb-p');
+          var ln = document.getElementById('lb-n');
+          if (lp) lp.onclick = function () { idx = (idx - 1 + gallery.length) % gallery.length; draw(); };
+          if (ln) ln.onclick = function () { idx = (idx + 1) % gallery.length; draw(); };
+        }
+        draw();
+      }
+
       function openDetail(id) {
         var apk = state.apks.find(function (a) { return a.id === id; });
         if (!apk) return;
+        var gallery = apk.screenshots && apk.screenshots.length ? apk.screenshots.slice(0, 4) : [apk.bannerUrl];
+        var saved = state.savedIds.indexOf(apk.id) !== -1;
         var root = document.getElementById('modal-root');
-        root.innerHTML =
-          '<div class="modal-bg" id="m-bg">' +
-            '<div class="modal" role="dialog" aria-modal="true">' +
-              '<div style="position:relative; aspect-ratio:16/9; background:#0f172a; overflow:hidden;">' +
-                '<img src="' + esc(safeImg(apk.bannerUrl)) + '" alt="' + esc(apk.name) + '" style="width:100%;height:100%;object-fit:cover;" />' +
-                '<div class="slider-scrim"></div>' +
-                '<button type="button" class="arrow-btn" id="m-close" style="position:absolute;top:14px;right:14px;" aria-label="Close">&times;</button>' +
-                '<div style="position:absolute;bottom:16px;left:24px;right:24px;color:#fff;">' +
-                  '<div style="font-size:12px;color:#e2e8f0;">' + esc(apk.category) + ' &middot; ' + esc(apk.developer) + '</div>' +
-                  '<h2 style="margin:4px 0 0;font-size:26px;">' + esc(apk.name) + '</h2>' +
-                '</div>' +
-              '</div>' +
-              '<div class="modal-body">' +
-                '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding-bottom:18px;border-bottom:1px solid var(--border);">' +
-                  '<div><div style="font-size:12px;color:var(--subtle);">Version</div><div class="font-mono" style="font-size:14px;font-weight:600;margin-top:4px;">' + esc(apk.version) + '</div></div>' +
-                  '<div><div style="font-size:12px;color:var(--subtle);">File size</div><div class="font-mono" style="font-size:14px;font-weight:600;margin-top:4px;">' + esc(fmtSize(apk.sizeMb)) + '</div></div>' +
-                  '<div><div style="font-size:12px;color:var(--subtle);">Requires</div><div style="font-size:14px;font-weight:600;margin-top:4px;">' + esc(apk.minAndroid) + '</div></div>' +
-                  '<div><div style="font-size:12px;color:var(--subtle);">Downloads</div><div class="font-mono" style="font-size:14px;font-weight:600;margin-top:4px;">' + esc(fmtDl(apk.downloads)) + '</div></div>' +
-                '</div>' +
-                '<h3 style="margin:18px 0 6px;font-size:15px;">About this package</h3>' +
-                '<p style="margin:0;font-size:14px;line-height:1.6;color:var(--muted);">' + esc(apk.description) + '</p>' +
-                (apk.changelog ? '<h3 style="margin:18px 0 6px;font-size:15px;">What changed</h3><p style="margin:0;font-size:14px;line-height:1.6;color:var(--muted);">' + esc(apk.changelog) + '</p>' : '') +
-                '<div class="modal-foot" style="justify-content:space-between;align-items:center;">' +
-                  '<span class="font-mono" style="font-size:12px;color:var(--subtle);">' + esc(apk.packageName) + '</span>' +
-                  '<button type="button" class="btn btn-primary" id="m-dl">Download APK (' + esc(fmtSize(apk.sizeMb)) + ')</button>' +
-                '</div>' +
-              '</div>' +
-            '</div>' +
-          '</div>';
-        document.getElementById('m-close').onclick = function () { root.innerHTML = ''; };
-        document.getElementById('m-bg').onclick = function (e) { if (e.target.id === 'm-bg') root.innerHTML = ''; };
-        document.getElementById('m-dl').onclick = function () { downloadApk(apk.id); };
-      }
 
-      function compressImage(file) {
-        return new Promise(function (resolve, reject) {
-          var url = URL.createObjectURL(file);
-          var img = new Image();
-          img.onload = function () {
-            var maxW = 900;
-            var scale = img.width > maxW ? maxW / img.width : 1;
-            var c = document.createElement('canvas');
-            c.width = Math.max(1, Math.round(img.width * scale));
-            c.height = Math.max(1, Math.round(img.height * scale));
-            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-            URL.revokeObjectURL(url);
-            var out = c.toDataURL('image/webp', 0.78);
-            if (out.indexOf('data:image/webp') !== 0) out = c.toDataURL('image/jpeg', 0.78);
-            resolve(out);
+        function drawDetail(expanded) {
+          var shotsHtml = gallery.map(function (u, i) {
+            return '<button type="button" class="ps-shot" data-lb="' + i + '" aria-label="View screenshot ' + (i + 1) + '"><img src="' + esc(safeImg(u)) + '" alt="' + esc(apk.name) + ' screenshot ' + (i + 1) + '" /></button>';
+          }).join('');
+          root.innerHTML =
+            '<div class="ps-overlay" id="ps-bg">' +
+              '<div class="ps-sheet" role="dialog" aria-modal="true">' +
+                '<div class="ps-topbar">' +
+                  '<button type="button" class="ps-icon-btn" id="ps-back" aria-label="Back">&#8592;</button>' +
+                  '<div style="display:flex;gap:4px;">' +
+                    '<button type="button" class="ps-icon-btn" id="ps-save" aria-label="Bookmark" style="color:' + (saved ? '#a8c7fa' : '#e8eaed') + ';">' + (saved ? '&#9733;' : '&#9734;') + '</button>' +
+                    '<button type="button" class="ps-icon-btn" id="ps-more" aria-label="More info">&#8942;</button>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="ps-scroll">' +
+                  '<div class="ps-head">' +
+                    '<div class="ps-logo"><img src="' + esc(safeImg(apk.logoUrl || apk.bannerUrl)) + '" alt="' + esc(apk.name) + ' logo" /></div>' +
+                    '<div style="min-width:0;flex:1;">' +
+                      '<h2 class="ps-title">' + esc(apk.name) + '</h2>' +
+                      '<p class="ps-dev">' + esc(apk.developer || 'Independent') + '</p>' +
+                      '<p class="ps-sub">' + esc(apk.category) + ' &middot; ' + esc(apk.version) + '</p>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="ps-stats">' +
+                    '<div class="ps-stat"><span class="ps-stat-val">' + esc((Number(apk.rating) || 4.5).toFixed(1)) + ' &#9733;</span><span class="ps-stat-lbl">' + esc(apk.reviewsLabel || 'Reviews') + '</span></div>' +
+                    '<div class="ps-div"></div>' +
+                    '<div class="ps-stat"><span class="ps-stat-val"><span class="ps-age-box">' + esc(apk.ageRating || '3+') + '</span></span><span class="ps-stat-lbl">Rated for ' + esc(apk.ageRating || '3+') + '</span></div>' +
+                    '<div class="ps-div"></div>' +
+                    '<div class="ps-stat"><span class="ps-stat-val">&#8681;</span><span class="ps-stat-lbl font-mono">' + esc(fmtSize(apk.sizeMb)) + '</span></div>' +
+                    '<div class="ps-div"></div>' +
+                    '<div class="ps-stat"><span class="ps-stat-val font-mono">' + esc(fmtDl(apk.downloads)) + '</span><span class="ps-stat-lbl">Downloads</span></div>' +
+                  '</div>' +
+                  '<button type="button" class="ps-install" id="ps-install">Install</button>' +
+                  '<div class="ps-shots">' + shotsHtml + '</div>' +
+                  '<button type="button" class="ps-about-head" id="ps-about-toggle">' +
+                    '<h3>About this app</h3><span style="color:#9aa0a6;font-size:20px;">' + (expanded ? '&#8595;' : '&#8594;') + '</span>' +
+                  '</button>' +
+                  '<p class="ps-about-text">' + esc(apk.description) + '</p>' +
+                  (expanded || apk.changelog ? (
+                    '<div class="ps-extra">' +
+                      (apk.changelog ? '<div><div style="font-size:14px;font-weight:600;color:#f1f3f4;">What\'s new</div><p style="margin:6px 0 0;font-size:13px;line-height:1.5;color:#c4c7c5;">' + esc(apk.changelog) + '</p></div>' : '') +
+                      '<div class="ps-info-grid">' +
+                        '<div class="ps-info-card"><div style="font-size:11px;color:#9aa0a6;">Version</div><div class="font-mono" style="font-size:13px;margin-top:4px;">' + esc(apk.version) + '</div></div>' +
+                        '<div class="ps-info-card"><div style="font-size:11px;color:#9aa0a6;">Requires</div><div style="font-size:13px;margin-top:4px;">' + esc(apk.minAndroid) + '</div></div>' +
+                        '<div class="ps-info-card" style="grid-column:1/-1;"><div style="font-size:11px;color:#9aa0a6;">Package</div><div class="font-mono" style="font-size:12px;margin-top:4px;overflow:hidden;text-overflow:ellipsis;">' + esc(apk.packageName) + '</div></div>' +
+                      '</div>' +
+                    '</div>'
+                  ) : '') +
+                '</div>' +
+                '<div class="ps-bottom-nav">' +
+                  '<button type="button" class="ps-bnav-btn active" data-bnav="games"><span class="ps-bnav-pill">&#127918;</span>Games</button>' +
+                  '<button type="button" class="ps-bnav-btn" data-bnav="apps"><span class="ps-bnav-pill">&#9638;</span>Apps</button>' +
+                  '<button type="button" class="ps-bnav-btn" data-bnav="search"><span class="ps-bnav-pill">&#8981;</span>Search</button>' +
+                  '<button type="button" class="ps-bnav-btn" data-bnav="admin"><span class="ps-bnav-pill">&#9881;</span>Admin</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+
+          var close = function () { root.innerHTML = ''; };
+          document.getElementById('ps-back').onclick = close;
+          document.getElementById('ps-bg').onclick = function (e) { if (e.target.id === 'ps-bg') close(); };
+          document.getElementById('ps-save').onclick = function () {
+            saved = !saved;
+            if (saved) state.savedIds.push(apk.id);
+            else state.savedIds = state.savedIds.filter(function (x) { return x !== apk.id; });
+            drawDetail(expanded);
           };
-          img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('Invalid image')); };
-          img.src = url;
-        });
+          document.getElementById('ps-more').onclick = function () { drawDetail(!expanded); };
+          document.getElementById('ps-about-toggle').onclick = function () { drawDetail(!expanded); };
+          document.getElementById('ps-install').onclick = function () { downloadApk(apk.id); };
+          root.querySelectorAll('[data-lb]').forEach(function (btn) {
+            btn.onclick = function () { openLightbox(gallery, Number(btn.getAttribute('data-lb'))); };
+          });
+          root.querySelectorAll('[data-bnav]').forEach(function (btn) {
+            btn.onclick = function () {
+              var dest = btn.getAttribute('data-bnav');
+              close();
+              if (dest === 'admin') switchView('admin');
+              else if (dest === 'games') { state.category = 'Games'; switchView('storefront'); }
+              else if (dest === 'apps') { state.category = 'All'; switchView('storefront'); }
+              else { switchView('storefront'); setTimeout(function () { document.getElementById('store-search').focus(); }, 100); }
+            };
+          });
+        }
+        drawDetail(false);
       }
 
       function openForm(editingId) {
         var existing = editingId ? state.apks.find(function (a) { return a.id === editingId; }) : null;
         var currentBanner = existing ? existing.bannerUrl : PRESETS[0].url;
+        var currentLogo = existing ? (existing.logoUrl || '') : '';
+        var shots = [0, 1, 2, 3].map(function (i) {
+          return existing && existing.screenshots && existing.screenshots[i] ? existing.screenshots[i] : '';
+        });
+
         var root = document.getElementById('modal-root');
         var catOptions = CATEGORIES.map(function (c) {
           return '<option value="' + esc(c) + '"' + (existing && existing.category === c ? ' selected' : '') + '>' + esc(c) + '</option>';
@@ -609,25 +748,54 @@
             '<div class="modal" role="dialog" aria-modal="true">' +
               '<div class="modal-head"><h2>' + (existing ? 'Edit APK Listing' : 'Upload New APK') + '</h2><button type="button" class="btn btn-outline btn-sm" id="m-close">&times;</button></div>' +
               '<form class="modal-body" id="apk-form">' +
+                '<div class="logo-box">' +
+                  '<div class="logo-prev"><img id="f-logo-prev" src="' + esc(safeImg(currentLogo || currentBanner)) + '" alt="App logo preview" /></div>' +
+                  '<div style="flex:1;min-width:0;">' +
+                    '<div style="font-size:14px;font-weight:600;margin-bottom:8px;">App logo</div>' +
+                    '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
+                      '<input type="file" id="f-logo-file" accept="image/jpeg,image/png,image/webp" class="hidden" />' +
+                      '<button type="button" class="btn btn-outline btn-sm" id="f-logo-pick">Pick App Logo</button>' +
+                      '<button type="button" class="btn btn-outline btn-sm" id="f-logo-reset">Reset</button>' +
+                      '<input type="text" id="f-logo-url" class="input font-mono" style="flex:1;min-width:150px;height:34px;font-size:12px;" value="' + esc(currentLogo.indexOf('data:') === 0 ? '' : currentLogo) + '" placeholder="Or paste logo https:// URL" />' +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
+
+                '<div style="margin-bottom:18px;">' +
+                  '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">' +
+                    '<div><div style="font-size:14px;font-weight:600;">Slider screenshots (4 images)</div><div style="font-size:12px;color:var(--subtle);">Displayed as swipeable gallery cards on the app detail screen.</div></div>' +
+                    '<input type="file" id="f-multi-shots" accept="image/jpeg,image/png,image/webp" multiple class="hidden" />' +
+                    '<button type="button" class="btn btn-sm" id="f-multi-btn" style="background:#ecfdf5;border:1px solid var(--accent);color:var(--accent);">Pick 4 images</button>' +
+                  '</div>' +
+                  '<div class="shots-grid" id="f-shots-grid"></div>' +
+                '</div>' +
+
+                '<div style="font-size:14px;font-weight:600;margin-bottom:8px;">Homepage banner image</div>' +
                 '<div class="banner-preview"><img id="f-preview" src="' + esc(safeImg(currentBanner)) + '" alt="Banner preview" /></div>' +
                 '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
                   '<input type="file" id="f-file" accept="image/jpeg,image/png,image/webp" class="hidden" />' +
-                  '<button type="button" class="btn btn-outline btn-sm" id="f-pick">Pick image from device</button>' +
+                  '<button type="button" class="btn btn-outline btn-sm" id="f-pick">Pick banner from device</button>' +
                   '<input type="text" id="f-banner-url" class="input font-mono" style="flex:1;min-width:180px;height:34px;font-size:12px;" value="' + esc(currentBanner.indexOf('data:') === 0 ? '' : currentBanner) + '" placeholder="Or paste https:// banner URL" />' +
                 '</div>' +
                 '<div class="preset-grid" id="f-presets">' + presetBtns + '</div>' +
-                '<div class="form-grid" style="margin-top:16px;">' +
-                  '<div class="field"><label>APK name *</label><input id="f-name" class="input" required minlength="2" maxlength="100" value="' + esc(existing ? existing.name : '') + '" placeholder="e.g. Velocity Music Pro" /></div>' +
+
+                '<div class="form-grid" style="margin-top:18px;">' +
+                  '<div class="field"><label>APK name *</label><input id="f-name" class="input" required minlength="2" maxlength="100" value="' + esc(existing ? existing.name : '') + '" placeholder="e.g. GK Errow Plaza" /></div>' +
                   '<div class="field"><label>Category *</label><select id="f-cat" class="select">' + catOptions + '</select></div>' +
                   '<div class="field"><label>Version *</label><input id="f-ver" class="input font-mono" required maxlength="32" value="' + esc(existing ? existing.version : 'v1.0.0') + '" /></div>' +
                   '<div class="field"><label>Size (MB) *</label><input id="f-size" type="number" step="0.1" min="0.1" required class="input font-mono" value="' + esc(existing ? existing.sizeMb : '42.5') + '" /></div>' +
                   '<div class="field"><label>Developer</label><input id="f-dev" class="input" maxlength="80" value="' + esc(existing ? existing.developer : '') + '" placeholder="Studio name" /></div>' +
                   '<div class="field"><label>Minimum Android</label><input id="f-android" class="input" maxlength="30" value="' + esc(existing ? existing.minAndroid : 'Android 9.0+') + '" /></div>' +
+                  '<div class="field"><label>Rating (0 - 5)</label><input id="f-rating" type="number" step="0.1" min="0" max="5" class="input font-mono" value="' + esc(existing ? existing.rating : '4.5') + '" /></div>' +
+                  '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">' +
+                    '<div class="field"><label>Reviews</label><input id="f-reviews" class="input" maxlength="40" value="' + esc(existing ? existing.reviewsLabel : '1.2K reviews') + '" /></div>' +
+                    '<div class="field"><label>Age</label><select id="f-age" class="select"><option value="3+"' + (existing && existing.ageRating === '3+' ? ' selected' : '') + '>3+</option><option value="7+"' + (existing && existing.ageRating === '7+' ? ' selected' : '') + '>7+</option><option value="12+"' + (existing && existing.ageRating === '12+' ? ' selected' : '') + '>12+</option><option value="16+"' + (existing && existing.ageRating === '16+' ? ' selected' : '') + '>16+</option><option value="18+"' + (existing && existing.ageRating === '18+' ? ' selected' : '') + '>18+</option></select></div>' +
+                  '</div>' +
                   '<div class="field"><label>Package identifier</label><input id="f-pkg" class="input font-mono" maxlength="140" value="' + esc(existing ? existing.packageName : '') + '" placeholder="com.studio.app" /></div>' +
                   '<div class="field"><label>Direct APK URL (optional)</label><input id="f-dl" type="url" class="input font-mono" maxlength="500" value="' + esc(existing ? existing.downloadUrl : '') + '" placeholder="https://example.com/app.apk" /></div>' +
                 '</div>' +
-                '<div class="field" style="margin-top:14px;"><label>Description *</label><textarea id="f-desc" rows="3" class="textarea" required minlength="10" maxlength="800">' + esc(existing ? existing.description : '') + '</textarea></div>' +
-                '<div class="field" style="margin-top:12px;"><label>Release notes</label><input id="f-log" class="input" maxlength="500" value="' + esc(existing ? existing.changelog : '') + '" placeholder="Bug fixes and performance updates" /></div>' +
+                '<div class="field" style="margin-top:14px;"><label>About this app *</label><textarea id="f-desc" rows="3" class="textarea" required minlength="10" maxlength="1200">' + esc(existing ? existing.description : '') + '</textarea></div>' +
+                '<div class="field" style="margin-top:12px;"><label>What\'s new</label><input id="f-log" class="input" maxlength="500" value="' + esc(existing ? existing.changelog : '') + '" placeholder="Bug fixes and performance updates" /></div>' +
                 '<div class="check-bar">' +
                   '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="f-slider"' + (existing && existing.isSlider ? ' checked' : '') + ' /> Show in Hero Slider</label>' +
                   '<label style="display:flex;align-items:center;gap:8px;">Order <input type="number" id="f-order" min="0" max="1000" class="input font-mono" style="width:76px;height:32px;" value="' + esc(existing ? existing.sliderOrder : 10) + '" /></label>' +
@@ -644,38 +812,83 @@
         document.getElementById('m-close').onclick = close;
         document.getElementById('f-cancel').onclick = close;
         document.getElementById('m-bg').onclick = function (e) { if (e.target.id === 'm-bg') close(); };
-        var preview = document.getElementById('f-preview');
-        var urlInput = document.getElementById('f-banner-url');
-        var updateSelected = function (val) {
+
+        var logoPrev = document.getElementById('f-logo-prev');
+        var bannerPrev = document.getElementById('f-preview');
+        var bannerInput = document.getElementById('f-banner-url');
+        var logoInput = document.getElementById('f-logo-url');
+
+        function renderShots() {
+          var grid = document.getElementById('f-shots-grid');
+          grid.innerHTML = [0, 1, 2, 3].map(function (i) {
+            var s = shots[i];
+            if (s) {
+              return '<div class="shot-slot" style="border-style:solid;"><img src="' + esc(safeImg(s)) + '" alt="Slide ' + (i + 1) + '" /><button type="button" class="shot-x" data-rm-shot="' + i + '" aria-label="Remove">&times;</button></div>';
+            }
+            return '<div class="shot-slot"><input type="file" id="f-slot-' + i + '" accept="image/jpeg,image/png,image/webp" class="hidden" /><button type="button" class="shot-pick-btn" data-pick-shot="' + i + '"><span style="font-size:20px;">+</span><span>Image ' + (i + 1) + '</span></button></div>';
+          }).join('');
+          grid.querySelectorAll('[data-rm-shot]').forEach(function (b) {
+            b.onclick = function () { shots[Number(b.getAttribute('data-rm-shot'))] = ''; renderShots(); };
+          });
+          grid.querySelectorAll('[data-pick-shot]').forEach(function (b) {
+            var i = Number(b.getAttribute('data-pick-shot'));
+            var fi = document.getElementById('f-slot-' + i);
+            b.onclick = function () { fi.click(); };
+            fi.onchange = function (e) {
+              var file = e.target.files && e.target.files[0];
+              if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type)) { showToast('Pick a JPG, PNG, or WebP image.'); return; }
+              compressImage(file, 520, 0.72).then(function (d) { shots[i] = d; renderShots(); }).catch(function () { showToast('Could not read image.'); });
+            };
+          });
+        }
+        renderShots();
+
+        document.getElementById('f-multi-btn').onclick = function () { document.getElementById('f-multi-shots').click(); };
+        document.getElementById('f-multi-shots').onchange = function (e) {
+          var files = Array.prototype.slice.call(e.target.files || [], 0, 4);
+          Promise.all(files.map(function (file) {
+            return /^image\/(jpeg|png|webp)$/.test(file.type) ? compressImage(file, 520, 0.72) : Promise.resolve('');
+          })).then(function (results) {
+            results.forEach(function (d, i) { if (d) shots[i] = d; });
+            renderShots();
+          });
+        };
+
+        document.getElementById('f-logo-pick').onclick = function () { document.getElementById('f-logo-file').click(); };
+        document.getElementById('f-logo-reset').onclick = function () { currentLogo = ''; logoInput.value = ''; logoPrev.src = safeImg(currentBanner); };
+        document.getElementById('f-logo-file').onchange = function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type)) { showToast('Pick a JPG, PNG, or WebP logo.'); return; }
+          compressImage(file, 256, 0.82).then(function (d) { currentLogo = d; logoInput.value = ''; logoPrev.src = d; });
+        };
+        logoInput.oninput = function () { if (logoInput.value.trim()) { currentLogo = logoInput.value.trim(); logoPrev.src = safeImg(currentLogo); } };
+
+        function setBanner(val) {
           currentBanner = val;
-          preview.src = safeImg(val);
+          bannerPrev.src = safeImg(val);
+          if (!currentLogo) logoPrev.src = safeImg(val);
           document.querySelectorAll('#f-presets .preset-btn').forEach(function (b) {
             b.classList.toggle('selected', b.getAttribute('data-url') === val);
           });
-        };
+        }
         document.querySelectorAll('#f-presets .preset-btn').forEach(function (b) {
-          b.onclick = function () {
-            var u = b.getAttribute('data-url');
-            urlInput.value = u;
-            updateSelected(u);
-          };
+          b.onclick = function () { var u = b.getAttribute('data-url'); bannerInput.value = u; setBanner(u); };
         });
-        urlInput.oninput = function () { if (urlInput.value.trim()) updateSelected(urlInput.value.trim()); };
+        bannerInput.oninput = function () { if (bannerInput.value.trim()) setBanner(bannerInput.value.trim()); };
         document.getElementById('f-pick').onclick = function () { document.getElementById('f-file').click(); };
         document.getElementById('f-file').onchange = function (e) {
           var file = e.target.files && e.target.files[0];
-          if (!file) return;
-          if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { showToast('Pick a JPG, PNG, or WebP image.'); return; }
-          compressImage(file).then(function (dataUrl) {
-            urlInput.value = '';
-            updateSelected(dataUrl);
-          }).catch(function () { showToast('Could not read image.'); });
+          if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type)) { showToast('Pick a JPG, PNG, or WebP image.'); return; }
+          compressImage(file, 900, 0.74).then(function (d) { bannerInput.value = ''; setBanner(d); });
         };
+
         document.getElementById('apk-form').onsubmit = function (e) {
           e.preventDefault();
           var name = document.getElementById('f-name').value.trim();
           var dl = document.getElementById('f-dl').value.trim();
           if (dl && !/^https?:\/\//i.test(dl)) { showToast('Download URL must start with https://'); return; }
+          var finalBanner = safeImg(currentBanner);
+          var finalLogo = currentLogo ? safeImg(currentLogo) : finalBanner;
           var item = {
             id: existing ? existing.id : ((name.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 36) || 'apk') + '-' + Math.random().toString(36).slice(2, 7)),
             name: name,
@@ -684,9 +897,14 @@
             sizeMb: Math.round(Number(document.getElementById('f-size').value) * 10) / 10,
             developer: document.getElementById('f-dev').value.trim() || 'Independent',
             minAndroid: document.getElementById('f-android').value.trim() || 'Android 9.0+',
+            rating: Math.max(0, Math.min(5, Number(document.getElementById('f-rating').value) || 4.5)),
+            reviewsLabel: document.getElementById('f-reviews').value.trim() || '1.2K reviews',
+            ageRating: document.getElementById('f-age').value || '3+',
             packageName: document.getElementById('f-pkg').value.trim() || ('com.pakvault.' + name.toLowerCase().replace(/[^a-z0-9]+/g, '')),
             downloadUrl: dl,
-            bannerUrl: safeImg(currentBanner),
+            bannerUrl: finalBanner,
+            logoUrl: finalLogo,
+            screenshots: shots.filter(Boolean).slice(0, 4),
             description: document.getElementById('f-desc').value.trim(),
             changelog: document.getElementById('f-log').value.trim() || 'Initial release package.',
             isSlider: document.getElementById('f-slider').checked,
@@ -839,7 +1057,7 @@
           return mc && mq;
         }).map(function (a) {
           return '<tr>' +
-            '<td><div class="tbl-app"><img class="tbl-thumb" src="' + esc(safeImg(a.bannerUrl)) + '" alt="' + esc(a.name) + '" /><div><div style="font-weight:600;">' + esc(a.name) + '</div><div class="font-mono" style="font-size:12px;color:var(--subtle);">' + esc(a.packageName) + '</div></div></div></td>' +
+            '<td><div class="tbl-app"><img class="tbl-thumb" src="' + esc(safeImg(a.logoUrl || a.bannerUrl)) + '" alt="' + esc(a.name) + '" /><div><div style="font-weight:600;">' + esc(a.name) + '</div><div class="font-mono" style="font-size:12px;color:var(--subtle);">' + esc(a.packageName) + '</div></div></div></td>' +
             '<td>' + esc(a.category) + '</td>' +
             '<td class="font-mono" style="font-size:12px;">' + esc(a.version) + '</td>' +
             '<td class="font-mono" style="font-size:12px;text-align:right;">' + esc(fmtSize(a.sizeMb)) + '</td>' +
@@ -888,12 +1106,8 @@
             render();
           };
         });
-        document.querySelectorAll('[data-move-up]').forEach(function (b) {
-          b.onclick = function () { reorder(b.getAttribute('data-move-up'), -1); };
-        });
-        document.querySelectorAll('[data-move-down]').forEach(function (b) {
-          b.onclick = function () { reorder(b.getAttribute('data-move-down'), 1); };
-        });
+        document.querySelectorAll('[data-move-up]').forEach(function (b) { b.onclick = function () { reorder(b.getAttribute('data-move-up'), -1); }; });
+        document.querySelectorAll('[data-move-down]').forEach(function (b) { b.onclick = function () { reorder(b.getAttribute('data-move-down'), 1); }; });
       }
 
       function reorder(id, dir) {
@@ -925,7 +1139,6 @@
         window.scrollTo(0, 0);
       }
 
-      // Wire static controls
       var adminCat = document.getElementById('admin-cat');
       CATEGORIES.forEach(function (c) {
         var opt = document.createElement('option'); opt.value = c; opt.textContent = c; adminCat.appendChild(opt);

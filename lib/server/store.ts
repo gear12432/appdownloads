@@ -18,10 +18,21 @@ const INITIAL_APKS: ApkItem[] = [
     sizeMb: 412.6,
     category: 'Games',
     bannerUrl: '/images/banner-neon-racer.jpg',
+    logoUrl: '/images/banner-neon-racer.jpg',
+    screenshots: [
+      '/images/banner-neon-racer.jpg',
+      '/images/banner-video-editor.jpg',
+      '/images/banner-photo-studio.jpg',
+      '/images/banner-sound-wave.jpg',
+    ],
+    rating: 4.7,
+    reviewsLabel: '124K reviews',
+    ageRating: '3+',
     downloadUrl: '',
     description:
       'High-framerate coastal mountain racing with dynamic wet-asphalt physics, offline time trials, and custom controller mapping.',
-    changelog: 'Added dusk coastal track, improved 90fps frame pacing, and reduced APK bundle size by 18 MB.',
+    changelog:
+      'Added dusk coastal track, improved 90fps frame pacing, and reduced APK bundle size by 18 MB.',
     minAndroid: 'Android 10.0+',
     isSlider: true,
     sliderOrder: 1,
@@ -40,10 +51,21 @@ const INITIAL_APKS: ApkItem[] = [
     sizeMb: 64.2,
     category: 'Photography',
     bannerUrl: '/images/banner-photo-studio.jpg',
+    logoUrl: '/images/banner-photo-studio.jpg',
+    screenshots: [
+      '/images/banner-photo-studio.jpg',
+      '/images/banner-fitness-tracker.jpg',
+      '/images/banner-video-editor.jpg',
+      '/images/banner-cloud-vault.jpg',
+    ],
+    rating: 4.6,
+    reviewsLabel: '82K reviews',
+    ageRating: '3+',
     downloadUrl: '',
     description:
       'Manual shutter, focus peaking, DNG capture, and precision color grading curves designed for mobile photographers.',
-    changelog: 'New optical prism LUT pack, faster HDR merge pipeline, and histogram clipping warnings.',
+    changelog:
+      'New optical prism LUT pack, faster HDR merge pipeline, and histogram clipping warnings.',
     minAndroid: 'Android 11.0+',
     isSlider: true,
     sliderOrder: 2,
@@ -62,10 +84,21 @@ const INITIAL_APKS: ApkItem[] = [
     sizeMb: 128.5,
     category: 'Media',
     bannerUrl: '/images/banner-video-editor.jpg',
+    logoUrl: '/images/banner-video-editor.jpg',
+    screenshots: [
+      '/images/banner-video-editor.jpg',
+      '/images/banner-sound-wave.jpg',
+      '/images/banner-photo-studio.jpg',
+      '/images/banner-neon-racer.jpg',
+    ],
+    rating: 4.5,
+    reviewsLabel: '54K reviews',
+    ageRating: '3+',
     downloadUrl: '',
     description:
       'Multi-track 4K timeline editor with hardware-accelerated exports, keyframe curves, and clean offline project backups.',
-    changelog: 'Added magnetic ripple trim, 10-bit export preset, and improved proxy scrubbing speed.',
+    changelog:
+      'Added magnetic ripple trim, 10-bit export preset, and improved proxy scrubbing speed.',
     minAndroid: 'Android 10.0+',
     isSlider: true,
     sliderOrder: 3,
@@ -84,6 +117,16 @@ const INITIAL_APKS: ApkItem[] = [
     sizeMb: 24.8,
     category: 'Media',
     bannerUrl: '/images/banner-sound-wave.jpg',
+    logoUrl: '/images/banner-sound-wave.jpg',
+    screenshots: [
+      '/images/banner-sound-wave.jpg',
+      '/images/banner-video-editor.jpg',
+      '/images/banner-cloud-vault.jpg',
+      '/images/banner-fitness-tracker.jpg',
+    ],
+    rating: 4.8,
+    reviewsLabel: '41K reviews',
+    ageRating: '3+',
     downloadUrl: '',
     description:
       'Lossless FLAC and WAV audio player featuring a 10-band parametric equalizer, gapless playback, and zero background telemetry.',
@@ -106,6 +149,16 @@ const INITIAL_APKS: ApkItem[] = [
     sizeMb: 18.4,
     category: 'Utilities',
     bannerUrl: '/images/banner-cloud-vault.jpg',
+    logoUrl: '/images/banner-cloud-vault.jpg',
+    screenshots: [
+      '/images/banner-cloud-vault.jpg',
+      '/images/banner-photo-studio.jpg',
+      '/images/banner-sound-wave.jpg',
+      '/images/banner-fitness-tracker.jpg',
+    ],
+    rating: 4.4,
+    reviewsLabel: '63K reviews',
+    ageRating: '3+',
     downloadUrl: '',
     description:
       'Lightweight dual-pane file manager supporting encrypted ZIP/7z archives, LAN transfers, and SHA-256 package checksums.',
@@ -128,10 +181,21 @@ const INITIAL_APKS: ApkItem[] = [
     sizeMb: 46.9,
     category: 'Productivity',
     bannerUrl: '/images/banner-fitness-tracker.jpg',
+    logoUrl: '/images/banner-fitness-tracker.jpg',
+    screenshots: [
+      '/images/banner-fitness-tracker.jpg',
+      '/images/banner-neon-racer.jpg',
+      '/images/banner-photo-studio.jpg',
+      '/images/banner-cloud-vault.jpg',
+    ],
+    rating: 4.6,
+    reviewsLabel: '29K reviews',
+    ageRating: '3+',
     downloadUrl: '',
     description:
       'Offline topographic route recorder with elevation profiles, GPX import/export, and battery-optimized GPS polling for long hikes.',
-    changelog: 'Improved barometric elevation smoothing and added dark trail map contrast mode.',
+    changelog:
+      'Improved barometric elevation smoothing and added dark trail map contrast mode.',
     minAndroid: 'Android 9.0+',
     isSlider: false,
     sliderOrder: 6,
@@ -142,6 +206,39 @@ const INITIAL_APKS: ApkItem[] = [
     updatedAt: '2026-12-11T09:40:00.000Z',
   },
 ];
+
+function hydrateApk(raw: Partial<ApkItem>): ApkItem {
+  const bannerUrl = raw.bannerUrl || '/images/banner-neon-racer.jpg';
+  const shots = Array.isArray(raw.screenshots)
+    ? raw.screenshots.filter((s): s is string => typeof s === 'string' && s.length > 0).slice(0, 4)
+    : [];
+  return {
+    id: raw.id || 'apk',
+    name: raw.name || 'Untitled APK',
+    packageName: raw.packageName || '',
+    developer: raw.developer || 'Independent',
+    version: raw.version || 'v1.0.0',
+    sizeMb: typeof raw.sizeMb === 'number' ? raw.sizeMb : 0,
+    category: raw.category || 'Tools',
+    bannerUrl,
+    logoUrl: raw.logoUrl || bannerUrl,
+    screenshots: shots,
+    rating: typeof raw.rating === 'number' ? raw.rating : 4.5,
+    reviewsLabel: raw.reviewsLabel || '1.2K reviews',
+    ageRating: raw.ageRating || '3+',
+    downloadUrl: raw.downloadUrl || '',
+    description: raw.description || '',
+    changelog: raw.changelog || '',
+    minAndroid: raw.minAndroid || 'Android 9.0+',
+    isSlider: Boolean(raw.isSlider),
+    sliderOrder: typeof raw.sliderOrder === 'number' ? raw.sliderOrder : 10,
+    isFeatured: Boolean(raw.isFeatured),
+    downloads: typeof raw.downloads === 'number' ? raw.downloads : 0,
+    createdBy: raw.createdBy || 'admin',
+    createdAt: raw.createdAt || new Date().toISOString(),
+    updatedAt: raw.updatedAt || new Date().toISOString(),
+  };
+}
 
 async function ensureDataDirs(): Promise<void> {
   await fs.mkdir(DATA_DIR, { recursive: true });
@@ -161,7 +258,7 @@ export async function readApks(): Promise<ApkItem[]> {
     const raw = await fs.readFile(STORE_PATH, 'utf8');
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed)) {
-      return parsed as ApkItem[];
+      return parsed.map((item) => hydrateApk(item as Partial<ApkItem>));
     }
   } catch (err) {
     const code = (err as NodeJS.ErrnoException)?.code;
@@ -213,6 +310,11 @@ export async function createApk(input: ApkPayloadInput, adminEmail: string): Pro
     sizeMb: Math.round(input.sizeMb * 10) / 10,
     category: input.category,
     bannerUrl: input.bannerUrl,
+    logoUrl: input.logoUrl || input.bannerUrl,
+    screenshots: (input.screenshots || []).slice(0, 4),
+    rating: input.rating ?? 4.5,
+    reviewsLabel: input.reviewsLabel || '1.2K reviews',
+    ageRating: input.ageRating || '3+',
     downloadUrl: input.downloadUrl || '',
     description: input.description,
     changelog: input.changelog || 'Initial release package.',
@@ -243,6 +345,11 @@ export async function updateApk(id: string, input: Partial<ApkPayloadInput>): Pr
     ...(input.sizeMb !== undefined ? { sizeMb: Math.round(input.sizeMb * 10) / 10 } : {}),
     ...(input.category !== undefined ? { category: input.category } : {}),
     ...(input.bannerUrl !== undefined ? { bannerUrl: input.bannerUrl } : {}),
+    ...(input.logoUrl !== undefined ? { logoUrl: input.logoUrl || current.bannerUrl } : {}),
+    ...(input.screenshots !== undefined ? { screenshots: input.screenshots.slice(0, 4) } : {}),
+    ...(input.rating !== undefined ? { rating: input.rating } : {}),
+    ...(input.reviewsLabel !== undefined ? { reviewsLabel: input.reviewsLabel } : {}),
+    ...(input.ageRating !== undefined ? { ageRating: input.ageRating } : {}),
     ...(input.downloadUrl !== undefined ? { downloadUrl: input.downloadUrl } : {}),
     ...(input.description !== undefined ? { description: input.description } : {}),
     ...(input.changelog !== undefined ? { changelog: input.changelog } : {}),

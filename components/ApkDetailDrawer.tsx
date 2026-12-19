@@ -1,8 +1,23 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
-import { Download, X } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Bookmark,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  Gamepad2,
+  LayoutGrid,
+  MoreVertical,
+  Search,
+  Settings,
+  Star,
+  X,
+} from 'lucide-react';
 import type { ApkItem } from '@/lib/types';
 import { formatDownloads, formatShortDate, formatSizeMb } from '@/lib/types';
 import { BannerImage } from './BannerImage';
@@ -20,20 +35,47 @@ export function ApkDetailDrawer({
   onDownload,
   downloadingId,
 }: ApkDetailDrawerProps) {
+  const [savedIds, setSavedIds] = useState<string[]>([]);
+  const [showMoreInfo, setShowMoreInfo] = useState(false);
+  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+
   useEffect(() => {
     if (!apk) return;
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        if (lightboxIdx !== null) {
+          setLightboxIdx(null);
+        } else {
+          onClose();
+        }
+      }
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [apk, onClose]);
+  }, [apk, lightboxIdx, onClose]);
+
+  const gallery = apk
+    ? apk.screenshots && apk.screenshots.length > 0
+      ? apk.screenshots.slice(0, 4)
+      : [apk.bannerUrl].filter(Boolean)
+    : [];
+
+  const isSaved = apk ? savedIds.includes(apk.id) : false;
+
+  const toggleSaved = () => {
+    if (!apk) return;
+    setSavedIds((prev) =>
+      prev.includes(apk.id) ? prev.filter((id) => id !== apk.id) : [...prev, apk.id]
+    );
+  };
+
+  const logoSrc = apk ? apk.logoUrl || apk.bannerUrl : '';
 
   return (
     <AnimatePresence>
       {apk && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="apk-detail-title"
@@ -44,101 +86,296 @@ export function ApkDetailDrawer({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
             onClick={onClose}
-            className="absolute inset-0 bg-slate-950/55 backdrop-blur-[2px]"
+            className="hidden sm:block absolute inset-0 bg-black/70 backdrop-blur-[2px]"
           />
 
           <motion.div
-            initial={{ opacity: 0, y: 14, scale: 0.985 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.985 }}
-            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-xl"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 16 }}
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            className="relative z-10 flex h-full w-full flex-col bg-[#131417] text-[#E8EAED] sm:h-auto sm:max-h-[92vh] sm:max-w-[460px] sm:overflow-hidden sm:rounded-3xl sm:border sm:border-[#2C2D33] sm:shadow-2xl"
           >
-            <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-900">
-              <BannerImage src={apk.bannerUrl} alt={apk.name} />
-              <div
-                className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-slate-950/20"
-                aria-hidden="true"
-              />
+            {/* Top App Bar */}
+            <div className="flex h-14 shrink-0 items-center justify-between px-3">
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Close details"
-                className="absolute top-4 right-4 flex h-10 w-10 items-center justify-center rounded-lg bg-slate-950/60 text-white backdrop-blur-sm transition-colors hover:bg-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                aria-label="Back"
+                className="flex h-10 w-10 items-center justify-center rounded-full text-[#E8EAED] transition-colors hover:bg-white/10"
               >
-                <X className="h-5 w-5" />
+                <ArrowLeft className="h-5 w-5" />
               </button>
-              <div className="absolute bottom-4 left-6 right-6">
-                <p className="text-xs font-medium text-slate-200">
-                  {apk.category} <span aria-hidden="true">·</span> {apk.developer}
-                </p>
-                <h2
-                  id="apk-detail-title"
-                  className="mt-1 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl"
+
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={toggleSaved}
+                  aria-label={isSaved ? 'Remove bookmark' : 'Save bookmark'}
+                  className="flex h-10 w-10 items-center justify-center rounded-full text-[#E8EAED] transition-colors hover:bg-white/10"
                 >
-                  {apk.name}
-                </h2>
+                  <Bookmark
+                    className="h-5 w-5"
+                    fill={isSaved ? '#A8C7FA' : 'none'}
+                    color={isSaved ? '#A8C7FA' : '#E8EAED'}
+                  />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowMoreInfo((v) => !v)}
+                  aria-label="More app info"
+                  className="flex h-10 w-10 items-center justify-center rounded-full text-[#E8EAED] transition-colors hover:bg-white/10"
+                >
+                  <MoreVertical className="h-5 w-5" />
+                </button>
               </div>
             </div>
 
-            <div className="p-6 sm:p-8">
-              <div className="grid grid-cols-2 gap-x-6 gap-y-4 border-b border-slate-200 pb-6 sm:grid-cols-4">
-                <div>
-                  <p className="text-xs text-slate-500">Version</p>
-                  <p className="mt-1 font-mono text-sm font-medium tabular-nums text-slate-900">
-                    {apk.version}
+            {/* Scrollable Body */}
+            <div className="flex-1 overflow-y-auto px-5 pb-6">
+              {/* App Header: Rounded Logo + Title + Developer */}
+              <div className="mt-2 flex items-start gap-4">
+                <div className="h-[72px] w-[72px] shrink-0 overflow-hidden rounded-2xl border border-[#2C2D33] bg-[#1E1F24]">
+                  <BannerImage src={logoSrc} alt={`${apk.name} logo`} />
+                </div>
+
+                <div className="min-w-0 flex-1 pt-0.5">
+                  <h2
+                    id="apk-detail-title"
+                    className="font-display text-[23px] font-semibold leading-tight tracking-tight text-[#F1F3F4]"
+                  >
+                    {apk.name}
+                  </h2>
+                  <p className="mt-1 text-sm font-medium text-[#A8C7FA]">
+                    {apk.developer || 'Independent'}
+                  </p>
+                  <p className="mt-0.5 text-xs text-[#9AA0A6]">
+                    {apk.category} · {apk.version}
                   </p>
                 </div>
-                <div>
-                  <p className="text-xs text-slate-500">File size</p>
-                  <p className="mt-1 font-mono text-sm font-medium tabular-nums text-slate-900">
+              </div>
+
+              {/* Play Store Horizontal Stats Strip */}
+              <div className="mt-6 flex items-center gap-0 overflow-x-auto pb-1">
+                <div className="flex min-w-[92px] flex-1 flex-col items-center px-2 text-center">
+                  <span className="inline-flex items-center gap-1 text-sm font-semibold tabular-nums text-[#F1F3F4]">
+                    {(apk.rating || 4.5).toFixed(1)}
+                    <Star className="h-3.5 w-3.5 fill-[#F1F3F4] text-[#F1F3F4]" />
+                  </span>
+                  <span className="mt-1 whitespace-nowrap text-[11px] text-[#9AA0A6]">
+                    {apk.reviewsLabel || 'Reviews'}
+                  </span>
+                </div>
+
+                <div className="h-7 w-px shrink-0 bg-[#2F3136]" aria-hidden="true" />
+
+                <div className="flex min-w-[92px] flex-1 flex-col items-center px-2 text-center">
+                  <span className="inline-flex h-[18px] items-center justify-center rounded-[3px] border border-[#E8EAED] px-1 text-[10px] font-bold leading-none text-[#F1F3F4]">
+                    {apk.ageRating || '3+'}
+                  </span>
+                  <span className="mt-1 whitespace-nowrap text-[11px] text-[#9AA0A6]">
+                    Rated for {apk.ageRating || '3+'}
+                  </span>
+                </div>
+
+                <div className="h-7 w-px shrink-0 bg-[#2F3136]" aria-hidden="true" />
+
+                <div className="flex min-w-[88px] flex-1 flex-col items-center px-2 text-center">
+                  <Download className="h-4 w-4 text-[#F1F3F4]" aria-hidden="true" />
+                  <span className="mt-1 whitespace-nowrap font-mono text-[11px] tabular-nums text-[#9AA0A6]">
                     {formatSizeMb(apk.sizeMb)}
-                  </p>
+                  </span>
                 </div>
-                <div>
-                  <p className="text-xs text-slate-500">Requires</p>
-                  <p className="mt-1 text-sm font-medium text-slate-900">{apk.minAndroid}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-slate-500">Downloads</p>
-                  <p className="mt-1 font-mono text-sm font-medium tabular-nums text-slate-900">
+
+                <div className="h-7 w-px shrink-0 bg-[#2F3136]" aria-hidden="true" />
+
+                <div className="flex min-w-[84px] flex-1 flex-col items-center px-2 text-center">
+                  <span className="text-sm font-semibold tabular-nums text-[#F1F3F4]">
                     {formatDownloads(apk.downloads)}
-                  </p>
+                  </span>
+                  <span className="mt-1 whitespace-nowrap text-[11px] text-[#9AA0A6]">
+                    Downloads
+                  </span>
                 </div>
               </div>
 
+              {/* Full-width Install / Download Pill Button */}
               <div className="mt-6">
-                <h3 className="text-sm font-semibold text-slate-900">About this package</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">{apk.description}</p>
-              </div>
-
-              {apk.changelog && (
-                <div className="mt-6">
-                  <h3 className="text-sm font-semibold text-slate-900">What changed</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600">{apk.changelog}</p>
-                </div>
-              )}
-
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-6">
-                <div className="min-w-0 text-xs text-slate-500">
-                  <p className="truncate font-mono text-slate-700">{apk.packageName}</p>
-                  <p className="mt-0.5">Updated {formatShortDate(apk.updatedAt)}</p>
-                </div>
-
                 <button
                   type="button"
                   onClick={() => onDownload(apk)}
                   disabled={downloadingId === apk.id}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-emerald-700 px-6 py-2.5 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-emerald-800 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+                  className="flex min-h-[46px] w-full items-center justify-center rounded-full bg-[#A8C7FA] px-6 py-3 text-sm font-semibold text-[#062E6F] transition-colors hover:bg-[#C2D8FC] disabled:opacity-60"
                 >
-                  <Download className="h-4 w-4" aria-hidden="true" />
-                  {downloadingId === apk.id
-                    ? 'Starting download...'
-                    : `Download APK (${formatSizeMb(apk.sizeMb)})`}
+                  {downloadingId === apk.id ? 'Starting download...' : 'Install'}
                 </button>
               </div>
+
+              {/* 4-Image Scrollable Slider Screenshots */}
+              <div className="mt-6 -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2">
+                {gallery.map((shotUrl, idx) => (
+                  <button
+                    key={`${apk.id}-shot-${idx}`}
+                    type="button"
+                    onClick={() => setLightboxIdx(idx)}
+                    aria-label={`View screenshot ${idx + 1}`}
+                    className="relative aspect-[9/16] w-[54%] min-w-[165px] max-w-[205px] shrink-0 snap-start overflow-hidden rounded-xl border border-[#2C2D33] bg-[#1E1F24] transition-transform active:scale-[0.98]"
+                  >
+                    <BannerImage src={shotUrl} alt={`${apk.name} screenshot ${idx + 1}`} />
+                  </button>
+                ))}
+              </div>
+
+              {/* About this app */}
+              <div className="mt-6">
+                <button
+                  type="button"
+                  onClick={() => setShowMoreInfo((v) => !v)}
+                  className="flex w-full items-center justify-between text-left"
+                >
+                  <h3 className="font-display text-lg font-semibold text-[#F1F3F4]">
+                    About this app
+                  </h3>
+                  <ArrowRight
+                    className={`h-5 w-5 text-[#9AA0A6] transition-transform ${
+                      showMoreInfo ? 'rotate-90' : ''
+                    }`}
+                  />
+                </button>
+                <p className="mt-3 text-[15px] leading-relaxed text-[#C4C7C5]">
+                  {apk.description}
+                </p>
+              </div>
+
+              {/* Expanded App Info / Release Notes */}
+              {(showMoreInfo || apk.changelog) && (
+                <div className="mt-5 space-y-4 border-t border-[#2C2D33] pt-5">
+                  {apk.changelog && (
+                    <div>
+                      <h4 className="text-sm font-semibold text-[#F1F3F4]">What&apos;s new</h4>
+                      <p className="mt-1.5 text-sm leading-relaxed text-[#C4C7C5]">
+                        {apk.changelog}
+                      </p>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-2 gap-3 text-xs">
+                    <div className="rounded-xl bg-[#1E1F24] p-3">
+                      <p className="text-[#9AA0A6]">Version</p>
+                      <p className="mt-1 font-mono text-sm font-medium text-[#F1F3F4]">
+                        {apk.version}
+                      </p>
+                    </div>
+                    <div className="rounded-xl bg-[#1E1F24] p-3">
+                      <p className="text-[#9AA0A6]">Requires</p>
+                      <p className="mt-1 text-sm font-medium text-[#F1F3F4]">
+                        {apk.minAndroid}
+                      </p>
+                    </div>
+                    <div className="col-span-2 rounded-xl bg-[#1E1F24] p-3">
+                      <p className="text-[#9AA0A6]">Package</p>
+                      <p className="mt-1 truncate font-mono text-xs text-[#E8EAED]">
+                        {apk.packageName}
+                      </p>
+                      <p className="mt-1 text-[11px] text-[#9AA0A6]">
+                        Updated {formatShortDate(apk.updatedAt)}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
+
+            {/* Bottom Dark Navigation Bar */}
+            <nav
+              aria-label="Detail navigation"
+              className="grid h-16 shrink-0 grid-cols-4 border-t border-[#26282E] bg-[#1A1C20] px-2"
+            >
+              <button
+                type="button"
+                onClick={onClose}
+                className="flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-[#A8C7FA]"
+              >
+                <span className="flex h-7 w-12 items-center justify-center rounded-full bg-[#004A77]">
+                  <Gamepad2 className="h-4 w-4 text-[#C2E7FF]" />
+                </span>
+                Games
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                className="flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-[#C4C7C5] hover:text-white"
+              >
+                <LayoutGrid className="h-5 w-5" />
+                Apps
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                className="flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-[#C4C7C5] hover:text-white"
+              >
+                <Search className="h-5 w-5" />
+                Search
+              </button>
+              <Link
+                href="/admin"
+                onClick={onClose}
+                className="flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-[#C4C7C5] hover:text-white"
+              >
+                <Settings className="h-5 w-5" />
+                Admin
+              </Link>
+            </nav>
           </motion.div>
+
+          {/* Fullscreen Screenshot Lightbox */}
+          {lightboxIdx !== null && gallery[lightboxIdx] && (
+            <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/95 p-4">
+              <button
+                type="button"
+                onClick={() => setLightboxIdx(null)}
+                aria-label="Close image viewer"
+                className="absolute top-4 right-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
+              >
+                <X className="h-5 w-5" />
+              </button>
+              {gallery.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setLightboxIdx((prev) =>
+                        prev === null ? 0 : (prev - 1 + gallery.length) % gallery.length
+                      )
+                    }
+                    aria-label="Previous screenshot"
+                    className="absolute left-3 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
+                  >
+                    <ChevronLeft className="h-5 w-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setLightboxIdx((prev) =>
+                        prev === null ? 0 : (prev + 1) % gallery.length
+                      )
+                    }
+                    aria-label="Next screenshot"
+                    className="absolute right-3 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
+                  >
+                    <ChevronRight className="h-5 w-5" />
+                  </button>
+                </>
+              )}
+              <div className="max-h-[86vh] max-w-md overflow-hidden rounded-2xl border border-white/15">
+                <BannerImage
+                  src={gallery[lightboxIdx]}
+                  alt={`${apk.name} screenshot ${lightboxIdx + 1}`}
+                  className="max-h-[86vh] w-auto object-contain"
+                />
+              </div>
+            </div>
+          )}
         </div>
       )}
     </AnimatePresence>

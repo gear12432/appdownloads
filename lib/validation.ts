@@ -1,7 +1,9 @@
 import { z } from 'zod';
 import { APK_CATEGORIES } from './types';
 
-export const SAFE_URL_REGEX = /^(https?:\/\/.+|\/(images|api\/uploads|api\/download)\/.+)$/i;
+export const SAFE_URL_REGEX = /^(https?:\/\/.+|\.?\/(images|api\/uploads|api\/download)\/.+)$/i;
+export const SAFE_RASTER_DATA_URL_REGEX =
+  /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 export const VERSION_REGEX = /^v?[0-9a-zA-Z._-]+$/;
 export const ID_REGEX = /^[a-zA-Z0-9_-]{1,128}$/;
 
@@ -10,6 +12,15 @@ export function isSafeUrl(url: string): boolean {
   if (!trimmed) return false;
   if (trimmed.length > 500) return false;
   return SAFE_URL_REGEX.test(trimmed);
+}
+
+export function isSafeImageUrl(url: string): boolean {
+  const trimmed = url.trim();
+  if (!trimmed) return false;
+  if (SAFE_RASTER_DATA_URL_REGEX.test(trimmed)) {
+    return trimmed.length <= 320_000;
+  }
+  return isSafeUrl(trimmed);
 }
 
 export const apkPayloadSchema = z.object({
@@ -45,20 +56,33 @@ export const apkPayloadSchema = z.object({
     .string()
     .trim()
     .min(1, 'Select or upload a banner image.')
-    .max(500, 'Banner URL is too long.')
-    .refine(isSafeUrl, 'Banner URL must start with https://, http://, or a valid local path.'),
+    .refine(isSafeImageUrl, 'Banner image must be a valid URL or raster JPG/PNG/WebP image.'),
+  logoUrl: z
+    .string()
+    .trim()
+    .optional()
+    .default('')
+    .refine((val) => val === '' || isSafeImageUrl(val), 'Logo must be a valid image URL or file.'),
+  screenshots: z
+    .array(z.string().trim().refine(isSafeImageUrl, 'Invalid screenshot image.'))
+    .max(4, 'You can add up to 4 slider images.')
+    .optional()
+    .default([]),
+  rating: z.number().min(0).max(5).optional().default(4.5),
+  reviewsLabel: z.string().trim().max(40).optional().default('1.2K reviews'),
+  ageRating: z.string().trim().max(12).optional().default('3+'),
   downloadUrl: z
     .string()
     .trim()
     .max(500, 'Download URL is too long.')
     .optional()
     .default('')
-    .refine((val) => val === '' || isSafeUrl(val), 'Download URL must start with https:// or http://.'),
+    .refine((val) => val === '' || /^https?:\/\/.+/i.test(val), 'Download URL must start with https:// or http://.'),
   description: z
     .string()
     .trim()
     .min(10, 'Description must be at least 10 characters.')
-    .max(800, 'Description must be under 800 characters.'),
+    .max(1200, 'Description must be under 1200 characters.'),
   changelog: z
     .string()
     .trim()

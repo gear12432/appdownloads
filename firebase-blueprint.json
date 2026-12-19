@@ -45,6 +45,36 @@
           "maxLength": 500,
           "description": "Safe relative or HTTPS URL for the banner image."
         },
+        "logoUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 320000,
+          "description": "Optional app icon/logo URL or compressed raster image data URL."
+        },
+        "screenshots": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "string"
+          },
+          "description": "Up to 4 slider/screenshot images displayed on the app detail screen."
+        },
+        "rating": {
+          "type": "number",
+          "description": "App rating from 0 to 5."
+        },
+        "reviewsLabel": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40,
+          "description": "Display label for reviews count (e.g., 5M reviews)."
+        },
+        "ageRating": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 12,
+          "description": "Content rating badge (e.g., 3+)."
+        },
         "downloadUrl": {
           "type": "string",
           "minLength": 0,
@@ -54,7 +84,7 @@
         "description": {
           "type": "string",
           "minLength": 10,
-          "maxLength": 800,
+          "maxLength": 1200,
           "description": "Short summary shown on the detail view."
         },
         "changelog": {

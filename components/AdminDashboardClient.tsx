@@ -158,6 +158,11 @@ export function AdminDashboardClient({
       sizeMb: Math.round(payload.sizeMb * 10) / 10,
       category: payload.category,
       bannerUrl: payload.bannerUrl,
+      logoUrl: payload.logoUrl || payload.bannerUrl,
+      screenshots: (payload.screenshots || []).slice(0, 4),
+      rating: payload.rating ?? 4.5,
+      reviewsLabel: payload.reviewsLabel || '1.2K reviews',
+      ageRating: payload.ageRating || '3+',
       downloadUrl: payload.downloadUrl || '',
       description: payload.description,
       changelog: payload.changelog || 'Initial release package.',
@@ -472,8 +477,8 @@ export function AdminDashboardClient({
                         <tr key={apk.id} className="transition-colors hover:bg-slate-50/70">
                           <td className="py-3 pr-4 pl-5">
                             <div className="flex items-center gap-3">
-                              <div className="h-11 w-16 shrink-0 overflow-hidden rounded-md border border-slate-200 bg-slate-100">
-                                <BannerImage src={apk.bannerUrl} alt={apk.name} />
+                              <div className="h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+                                <BannerImage src={apk.logoUrl || apk.bannerUrl} alt={apk.name} />
                               </div>
                               <div className="min-w-0">
                                 <p className="truncate font-semibold text-slate-900">

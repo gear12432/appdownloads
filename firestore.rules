@@ -52,7 +52,8 @@ service cloud.firestore {
         ]) &&
         data.keys().hasOnly([
           'name', 'packageName', 'developer', 'version', 'sizeMb',
-          'category', 'bannerUrl', 'downloadUrl', 'description',
+          'category', 'bannerUrl', 'logoUrl', 'screenshots', 'rating',
+          'reviewsLabel', 'ageRating', 'downloadUrl', 'description',
           'changelog', 'minAndroid', 'isSlider', 'sliderOrder',
           'isFeatured', 'downloads', 'createdBy', 'createdAt', 'updatedAt'
         ]) &&
@@ -64,8 +65,13 @@ service cloud.firestore {
         data.sizeMb is number && data.sizeMb >= 0.1 && data.sizeMb <= 20000 &&
         isValidCategory(data.category) &&
         isSafeUrl(data.bannerUrl) &&
+        (!('logoUrl' in data) || data.logoUrl == '' || (data.logoUrl is string && data.logoUrl.size() <= 320000)) &&
+        (!('screenshots' in data) || (data.screenshots is list && data.screenshots.size() <= 4 && (data.screenshots.size() == 0 || data.screenshots[0] is string))) &&
+        (!('rating' in data) || (data.rating is number && data.rating >= 0 && data.rating <= 5)) &&
+        (!('reviewsLabel' in data) || (data.reviewsLabel is string && data.reviewsLabel.size() <= 40)) &&
+        (!('ageRating' in data) || (data.ageRating is string && data.ageRating.size() <= 12)) &&
         (!('downloadUrl' in data) || data.downloadUrl == '' || isSafeUrl(data.downloadUrl)) &&
-        data.description is string && data.description.size() >= 10 && data.description.size() <= 800 &&
+        data.description is string && data.description.size() >= 10 && data.description.size() <= 1200 &&
         (!('changelog' in data) || (data.changelog is string && data.changelog.size() <= 500)) &&
         (!('minAndroid' in data) || (data.minAndroid is string && data.minAndroid.size() <= 30)) &&
         data.isSlider is bool &&
@@ -103,7 +109,8 @@ service cloud.firestore {
             isAdmin() &&
             incoming().diff(existing()).affectedKeys().hasOnly([
               'name', 'packageName', 'developer', 'version', 'sizeMb',
-              'category', 'bannerUrl', 'downloadUrl', 'description',
+              'category', 'bannerUrl', 'logoUrl', 'screenshots', 'rating',
+              'reviewsLabel', 'ageRating', 'downloadUrl', 'description',
               'changelog', 'minAndroid', 'isSlider', 'sliderOrder',
               'isFeatured', 'downloads', 'updatedAt'
             ])

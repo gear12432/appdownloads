@@ -26,7 +26,12 @@ export function loadLocalApks(): ApkItem[] | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed)) {
-      return parsed as ApkItem[];
+      return parsed.map((item) =>
+        mapDocToApk(
+          typeof item?.id === 'string' ? item.id : 'apk',
+          item as Record<string, unknown>
+        )
+      );
     }
     return null;
   } catch {
@@ -61,6 +66,12 @@ function normalizeCategory(val: unknown): ApkCategory {
 }
 
 function mapDocToApk(id: string, data: Record<string, unknown>): ApkItem {
+  const bannerUrl = typeof data.bannerUrl === 'string' ? data.bannerUrl : '';
+  const screenshots = Array.isArray(data.screenshots)
+    ? data.screenshots
+        .filter((s): s is string => typeof s === 'string' && s.trim().length > 0)
+        .slice(0, 4)
+    : [];
   return {
     id,
     name: typeof data.name === 'string' ? data.name : 'Untitled APK',
@@ -69,7 +80,15 @@ function mapDocToApk(id: string, data: Record<string, unknown>): ApkItem {
     version: typeof data.version === 'string' ? data.version : 'v1.0.0',
     sizeMb: typeof data.sizeMb === 'number' ? data.sizeMb : 0,
     category: normalizeCategory(data.category),
-    bannerUrl: typeof data.bannerUrl === 'string' ? data.bannerUrl : '',
+    bannerUrl,
+    logoUrl:
+      typeof data.logoUrl === 'string' && data.logoUrl.trim().length > 0
+        ? data.logoUrl
+        : bannerUrl,
+    screenshots,
+    rating: typeof data.rating === 'number' ? data.rating : 4.5,
+    reviewsLabel: typeof data.reviewsLabel === 'string' ? data.reviewsLabel : '1.2K reviews',
+    ageRating: typeof data.ageRating === 'string' ? data.ageRating : '3+',
     downloadUrl: typeof data.downloadUrl === 'string' ? data.downloadUrl : '',
     description: typeof data.description === 'string' ? data.description : '',
     changelog: typeof data.changelog === 'string' ? data.changelog : '',
@@ -113,9 +132,14 @@ export async function createApkInFirestore(
       version: input.version.slice(0, 32),
       sizeMb: Math.round(input.sizeMb * 10) / 10,
       category: input.category,
-      bannerUrl: input.bannerUrl.slice(0, 500),
+      bannerUrl: input.bannerUrl,
+      logoUrl: input.logoUrl || input.bannerUrl,
+      screenshots: (input.screenshots || []).slice(0, 4),
+      rating: input.rating ?? 4.5,
+      reviewsLabel: (input.reviewsLabel || '1.2K reviews').slice(0, 40),
+      ageRating: (input.ageRating || '3+').slice(0, 12),
       downloadUrl: (input.downloadUrl || '').slice(0, 500),
-      description: input.description.slice(0, 800),
+      description: input.description.slice(0, 1200),
       changelog: (input.changelog || 'Initial release package.').slice(0, 500),
       minAndroid: (input.minAndroid || 'Android 9.0+').slice(0, 30),
       isSlider: Boolean(input.isSlider),
@@ -158,9 +182,14 @@ export async function updateApkInFirestore(
     if (input.version !== undefined) patch.version = input.version.slice(0, 32);
     if (input.sizeMb !== undefined) patch.sizeMb = Math.round(input.sizeMb * 10) / 10;
     if (input.category !== undefined) patch.category = input.category;
-    if (input.bannerUrl !== undefined) patch.bannerUrl = input.bannerUrl.slice(0, 500);
+    if (input.bannerUrl !== undefined) patch.bannerUrl = input.bannerUrl;
+    if (input.logoUrl !== undefined) patch.logoUrl = input.logoUrl;
+    if (input.screenshots !== undefined) patch.screenshots = input.screenshots.slice(0, 4);
+    if (input.rating !== undefined) patch.rating = input.rating;
+    if (input.reviewsLabel !== undefined) patch.reviewsLabel = input.reviewsLabel.slice(0, 40);
+    if (input.ageRating !== undefined) patch.ageRating = input.ageRating.slice(0, 12);
     if (input.downloadUrl !== undefined) patch.downloadUrl = input.downloadUrl.slice(0, 500);
-    if (input.description !== undefined) patch.description = input.description.slice(0, 800);
+    if (input.description !== undefined) patch.description = input.description.slice(0, 1200);
     if (input.changelog !== undefined) patch.changelog = input.changelog.slice(0, 500);
     if (input.minAndroid !== undefined) {
       patch.minAndroid = (input.minAndroid || 'Android 9.0+').slice(0, 30);

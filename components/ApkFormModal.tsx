@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Upload, X, Check } from 'lucide-react';
+import { Upload, X, Check, ImagePlus } from 'lucide-react';
 import {
   APK_CATEGORIES,
   BANNER_PRESETS,
@@ -22,7 +22,11 @@ interface ApkFormModalProps {
 const MAX_INPUT_FILE_BYTES = 8 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
-async function compressBannerToDataUrl(file: File): Promise<string> {
+async function compressImageToDataUrl(
+  file: File,
+  maxWidth: number,
+  quality: number
+): Promise<string> {
   const objectUrl = URL.createObjectURL(file);
   try {
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
@@ -32,7 +36,6 @@ async function compressBannerToDataUrl(file: File): Promise<string> {
       el.src = objectUrl;
     });
 
-    const maxWidth = 960;
     const scale = img.width > maxWidth ? maxWidth / img.width : 1;
     const width = Math.max(1, Math.round(img.width * scale));
     const height = Math.max(1, Math.round(img.height * scale));
@@ -44,9 +47,9 @@ async function compressBannerToDataUrl(file: File): Promise<string> {
     if (!ctx) throw new Error('Canvas unavailable.');
     ctx.drawImage(img, 0, 0, width, height);
 
-    let dataUrl = canvas.toDataURL('image/webp', 0.78);
+    let dataUrl = canvas.toDataURL('image/webp', quality);
     if (!dataUrl.startsWith('data:image/webp;base64,')) {
-      dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+      dataUrl = canvas.toDataURL('image/jpeg', quality);
     }
     return dataUrl;
   } finally {
@@ -54,11 +57,11 @@ async function compressBannerToDataUrl(file: File): Promise<string> {
   }
 }
 
-function isSafeBannerInput(value: string): boolean {
+function isSafeImageInput(value: string): boolean {
   const v = value.trim();
   if (!v) return false;
   if (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)) {
-    return v.length <= 280_000;
+    return v.length <= 320_000;
   }
   return /^(https?:\/\/.+|\.?\/(images|api\/uploads)\/.+)$/i.test(v);
 }
@@ -69,7 +72,10 @@ export function ApkFormModal({
   onClose,
   onSubmitPayload,
 }: ApkFormModalProps) {
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const bannerInputRef = useRef<HTMLInputElement | null>(null);
+  const logoInputRef = useRef<HTMLInputElement | null>(null);
+  const multiShotInputRef = useRef<HTMLInputElement | null>(null);
+  const slotInputRefs = useRef<Array<HTMLInputElement | null>>([null, null, null, null]);
 
   const [name, setName] = useState(() => editingApk?.name ?? '');
   const [developer, setDeveloper] = useState(() => editingApk?.developer ?? '');
@@ -78,6 +84,18 @@ export function ApkFormModal({
   const [sizeMb, setSizeMb] = useState(() => (editingApk ? String(editingApk.sizeMb) : '42.5'));
   const [category, setCategory] = useState<ApkCategory>(() => editingApk?.category ?? 'Tools');
   const [bannerUrl, setBannerUrl] = useState(() => editingApk?.bannerUrl ?? BANNER_PRESETS[0].url);
+  const [logoUrl, setLogoUrl] = useState(() => editingApk?.logoUrl ?? '');
+  const [screenshots, setScreenshots] = useState<string[]>(() => {
+    const existing = editingApk?.screenshots ?? [];
+    return [0, 1, 2, 3].map((i) => existing[i] ?? '');
+  });
+  const [rating, setRating] = useState(() =>
+    editingApk ? String(editingApk.rating ?? 4.5) : '4.5'
+  );
+  const [reviewsLabel, setReviewsLabel] = useState(
+    () => editingApk?.reviewsLabel ?? '1.2K reviews'
+  );
+  const [ageRating, setAgeRating] = useState(() => editingApk?.ageRating ?? '3+');
   const [downloadUrl, setDownloadUrl] = useState(() => editingApk?.downloadUrl ?? '');
   const [description, setDescription] = useState(() => editingApk?.description ?? '');
   const [changelog, setChangelog] = useState(() => editingApk?.changelog ?? '');
@@ -90,7 +108,7 @@ export function ApkFormModal({
     editingApk ? Boolean(editingApk.isFeatured) : true
   );
 
-  const [uploadingBanner, setUploadingBanner] = useState(false);
+  const [processingSlot, setProcessingSlot] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -103,31 +121,114 @@ export function ApkFormModal({
     return () => window.removeEventListener('keydown', handleKey);
   }, [open, onClose]);
 
+  const validateFile = (file: File): string | null => {
+    if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+      return 'Only JPG, PNG, or WebP images are supported.';
+    }
+    if (file.size === 0 || file.size > MAX_INPUT_FILE_BYTES) {
+      return 'Image must be smaller than 8 MB.';
+    }
+    return null;
+  };
+
   const handleBannerFilePick = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setError(null);
-
-    if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
-      setError('Please pick a JPG, PNG, or WebP image file.');
-      if (fileInputRef.current) fileInputRef.current.value = '';
+    const problem = validateFile(file);
+    if (problem) {
+      setError(problem);
+      e.target.value = '';
       return;
     }
-    if (file.size === 0 || file.size > MAX_INPUT_FILE_BYTES) {
-      setError('Banner image must be smaller than 8 MB.');
-      if (fileInputRef.current) fileInputRef.current.value = '';
-      return;
-    }
-
-    setUploadingBanner(true);
+    setProcessingSlot('banner');
     try {
-      const compressed = await compressBannerToDataUrl(file);
-      setBannerUrl(compressed);
+      const dataUrl = await compressImageToDataUrl(file, 960, 0.76);
+      setBannerUrl(dataUrl);
     } catch {
-      setError('Could not process that image. Try another JPG, PNG, or WebP file.');
+      setError('Could not read banner image.');
     } finally {
-      setUploadingBanner(false);
-      if (fileInputRef.current) fileInputRef.current.value = '';
+      setProcessingSlot(null);
+      e.target.value = '';
+    }
+  };
+
+  const handleLogoFilePick = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError(null);
+    const problem = validateFile(file);
+    if (problem) {
+      setError(problem);
+      e.target.value = '';
+      return;
+    }
+    setProcessingSlot('logo');
+    try {
+      const dataUrl = await compressImageToDataUrl(file, 256, 0.82);
+      setLogoUrl(dataUrl);
+    } catch {
+      setError('Could not read app logo image.');
+    } finally {
+      setProcessingSlot(null);
+      e.target.value = '';
+    }
+  };
+
+  const handleScreenshotSlotPick = async (slotIdx: number, e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError(null);
+    const problem = validateFile(file);
+    if (problem) {
+      setError(problem);
+      e.target.value = '';
+      return;
+    }
+    setProcessingSlot(`shot-${slotIdx}`);
+    try {
+      const dataUrl = await compressImageToDataUrl(file, 540, 0.72);
+      setScreenshots((prev) => {
+        const next = [...prev];
+        next[slotIdx] = dataUrl;
+        return next;
+      });
+    } catch {
+      setError(`Could not read slider image ${slotIdx + 1}.`);
+    } finally {
+      setProcessingSlot(null);
+      e.target.value = '';
+    }
+  };
+
+  const handleMultiScreenshotsPick = async (e: ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []).slice(0, 4);
+    if (!files.length) return;
+    setError(null);
+    setProcessingSlot('multi');
+    try {
+      const next = [...screenshots];
+      let targetIdx = 0;
+      for (const file of files) {
+        const problem = validateFile(file);
+        if (problem) {
+          setError(problem);
+          continue;
+        }
+        const dataUrl = await compressImageToDataUrl(file, 540, 0.72);
+        while (targetIdx < 4 && next[targetIdx] && files.length < 4) {
+          targetIdx++;
+        }
+        if (targetIdx >= 4) break;
+        next[targetIdx] = dataUrl;
+        targetIdx++;
+      }
+      setScreenshots(next);
+    } catch {
+      setError('Could not read one or more slider images.');
+    } finally {
+      setProcessingSlot(null);
+      e.target.value = '';
     }
   };
 
@@ -142,9 +243,23 @@ export function ApkFormModal({
     }
 
     const trimmedBanner = bannerUrl.trim();
-    if (!isSafeBannerInput(trimmedBanner)) {
-      setError('Pick an image, choose a preset, or paste a valid https:// banner URL.');
+    if (!isSafeImageInput(trimmedBanner)) {
+      setError('Pick a banner image, preset, or valid https:// URL.');
       return;
+    }
+
+    const trimmedLogo = logoUrl.trim();
+    if (trimmedLogo && !isSafeImageInput(trimmedLogo)) {
+      setError('App logo must be a valid image file or https:// URL.');
+      return;
+    }
+
+    const cleanedShots = screenshots.map((s) => s.trim()).filter((s) => s.length > 0).slice(0, 4);
+    for (const shot of cleanedShots) {
+      if (!isSafeImageInput(shot)) {
+        setError('Each slider image must be a valid JPG, PNG, or WebP image.');
+        return;
+      }
     }
 
     const trimmedDownload = downloadUrl.trim();
@@ -153,6 +268,7 @@ export function ApkFormModal({
       return;
     }
 
+    const numericRating = Math.max(0, Math.min(5, Number(rating) || 4.5));
     const numericOrder = Math.max(0, Math.min(1000, Math.floor(Number(sliderOrder) || 0)));
 
     setSubmitting(true);
@@ -165,6 +281,11 @@ export function ApkFormModal({
         sizeMb: numericSize,
         category,
         bannerUrl: trimmedBanner,
+        logoUrl: trimmedLogo || trimmedBanner,
+        screenshots: cleanedShots,
+        rating: Math.round(numericRating * 10) / 10,
+        reviewsLabel: reviewsLabel.trim() || '1.2K reviews',
+        ageRating: ageRating.trim() || '3+',
         downloadUrl: trimmedDownload,
         description: description.trim(),
         changelog: changelog.trim(),
@@ -225,10 +346,155 @@ export function ApkFormModal({
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-5 p-6">
+            <form onSubmit={handleSubmit} className="space-y-6 p-6">
+              {/* App Logo Picker */}
+              <div className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center">
+                <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+                  <BannerImage src={logoUrl || bannerUrl} alt="App logo preview" />
+                </div>
+                <div className="min-w-0 flex-1 space-y-2">
+                  <label className="block text-sm font-semibold text-slate-900">
+                    App logo
+                  </label>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      ref={logoInputRef}
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={handleLogoFilePick}
+                      className="hidden"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => logoInputRef.current?.click()}
+                      disabled={processingSlot !== null}
+                      className="inline-flex min-h-[36px] items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 hover:bg-slate-100 disabled:opacity-60"
+                    >
+                      <Upload className="h-3.5 w-3.5" />
+                      {processingSlot === 'logo' ? 'Processing...' : 'Pick App Logo'}
+                    </button>
+                    {logoUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setLogoUrl('')}
+                        className="inline-flex min-h-[36px] items-center rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900"
+                      >
+                        Reset
+                      </button>
+                    )}
+                    <input
+                      type="text"
+                      value={logoUrl.startsWith('data:') ? '' : logoUrl}
+                      onChange={(e) => setLogoUrl(e.target.value)}
+                      placeholder={
+                        logoUrl.startsWith('data:')
+                          ? 'Logo picked from device'
+                          : 'Or paste logo https:// URL'
+                      }
+                      aria-label="App logo URL"
+                      className="h-[36px] min-w-[160px] flex-1 rounded-lg border border-slate-300 bg-white px-2.5 font-mono text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* 4 Slider / Screenshot Images Picker */}
               <div>
-                <label className="block text-sm font-medium text-slate-900">
-                  Banner image
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <label className="block text-sm font-semibold text-slate-900">
+                      Slider screenshots (4 images)
+                    </label>
+                    <p className="text-xs text-slate-500">
+                      Shown as the swipeable gallery inside the app detail screen.
+                    </p>
+                  </div>
+                  <input
+                    ref={multiShotInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    multiple
+                    onChange={handleMultiScreenshotsPick}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => multiShotInputRef.current?.click()}
+                    disabled={processingSlot !== null}
+                    className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-emerald-700 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 disabled:opacity-60"
+                  >
+                    <ImagePlus className="h-3.5 w-3.5" />
+                    {processingSlot === 'multi' ? 'Processing...' : 'Pick 4 images'}
+                  </button>
+                </div>
+
+                <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  {[0, 1, 2, 3].map((idx) => {
+                    const shot = screenshots[idx] || '';
+                    return (
+                      <div key={idx} className="space-y-1.5">
+                        <input
+                          ref={(el) => {
+                            slotInputRefs.current[idx] = el;
+                          }}
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          onChange={(e) => handleScreenshotSlotPick(idx, e)}
+                          className="hidden"
+                        />
+                        <div className="relative aspect-[9/14] w-full overflow-hidden rounded-xl border border-dashed border-slate-300 bg-slate-50">
+                          {shot ? (
+                            <>
+                              <BannerImage src={shot} alt={`Slider image ${idx + 1}`} />
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setScreenshots((prev) => {
+                                    const next = [...prev];
+                                    next[idx] = '';
+                                    return next;
+                                  })
+                                }
+                                aria-label={`Remove slider image ${idx + 1}`}
+                                className="absolute top-1.5 right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-slate-950/75 text-white hover:bg-slate-900"
+                              >
+                                <X className="h-3.5 w-3.5" />
+                              </button>
+                            </>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => slotInputRefs.current[idx]?.click()}
+                              className="flex h-full w-full flex-col items-center justify-center gap-1.5 p-2 text-center text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                            >
+                              <ImagePlus className="h-5 w-5 text-slate-400" />
+                              <span>
+                                {processingSlot === `shot-${idx}`
+                                  ? 'Loading...'
+                                  : `Image ${idx + 1}`}
+                              </span>
+                            </button>
+                          )}
+                        </div>
+                        {shot && (
+                          <button
+                            type="button"
+                            onClick={() => slotInputRefs.current[idx]?.click()}
+                            className="w-full rounded-md border border-slate-200 bg-white py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50"
+                          >
+                            Replace #{idx + 1}
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Banner Image Picker */}
+              <div>
+                <label className="block text-sm font-semibold text-slate-900">
+                  Homepage banner image
                 </label>
 
                 <div className="mt-2 relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
@@ -237,7 +503,7 @@ export function ApkFormModal({
 
                 <div className="mt-3 flex flex-wrap items-center gap-2.5">
                   <input
-                    ref={fileInputRef}
+                    ref={bannerInputRef}
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
                     onChange={handleBannerFilePick}
@@ -245,12 +511,12 @@ export function ApkFormModal({
                   />
                   <button
                     type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    disabled={uploadingBanner}
+                    onClick={() => bannerInputRef.current?.click()}
+                    disabled={processingSlot !== null}
                     className="inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-900 transition-colors hover:bg-slate-50 disabled:opacity-60"
                   >
                     <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                    {uploadingBanner ? 'Processing...' : 'Pick image from device'}
+                    {processingSlot === 'banner' ? 'Processing...' : 'Pick banner from device'}
                   </button>
 
                   <input
@@ -259,7 +525,7 @@ export function ApkFormModal({
                     onChange={(e) => setBannerUrl(e.target.value)}
                     placeholder={
                       bannerUrl.startsWith('data:')
-                        ? 'Custom device image selected (or paste https:// URL)'
+                        ? 'Custom device banner selected (or paste https:// URL)'
                         : 'Or paste https:// banner URL'
                     }
                     aria-label="Banner image URL"
@@ -294,6 +560,7 @@ export function ApkFormModal({
                 </div>
               </div>
 
+              {/* Core Fields */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label htmlFor="apk-name" className="block text-sm font-medium text-slate-700">
@@ -307,23 +574,20 @@ export function ApkFormModal({
                     maxLength={100}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g. Velocity Music Pro"
-                    className="mt-1.5 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/15"
+                    placeholder="e.g. GK Errow Plaza"
+                    className="mt-1.5 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="apk-category"
-                    className="block text-sm font-medium text-slate-700"
-                  >
+                  <label htmlFor="apk-category" className="block text-sm font-medium text-slate-700">
                     Category *
                   </label>
                   <select
                     id="apk-category"
                     value={category}
                     onChange={(e) => setCategory(e.target.value as ApkCategory)}
-                    className="mt-1.5 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/15"
+                    className="mt-1.5 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-700 focus:outline-none"
                   >
                     {APK_CATEGORIES.map((cat) => (
                       <option key={cat} value={cat}>
@@ -345,7 +609,7 @@ export function ApkFormModal({
                     value={version}
                     onChange={(e) => setVersion(e.target.value)}
                     placeholder="v2.4.1"
-                    className="mt-1.5 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 font-mono text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/15"
+                    className="mt-1.5 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 font-mono text-sm text-slate-900 focus:border-emerald-700 focus:outline-none"
                   />
                 </div>
 
@@ -363,15 +627,12 @@ export function ApkFormModal({
                     value={sizeMb}
                     onChange={(e) => setSizeMb(e.target.value)}
                     placeholder="42.5"
-                    className="mt-1.5 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 font-mono text-sm tabular-nums text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/15"
+                    className="mt-1.5 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 font-mono text-sm tabular-nums text-slate-900 focus:border-emerald-700 focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="apk-developer"
-                    className="block text-sm font-medium text-slate-700"
-                  >
+                  <label htmlFor="apk-developer" className="block text-sm font-medium text-slate-700">
                     Developer
                   </label>
                   <input
@@ -381,15 +642,12 @@ export function ApkFormModal({
                     value={developer}
                     onChange={(e) => setDeveloper(e.target.value)}
                     placeholder="Studio name"
-                    className="mt-1.5 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/15"
+                    className="mt-1.5 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-700 focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="apk-android"
-                    className="block text-sm font-medium text-slate-700"
-                  >
+                  <label htmlFor="apk-android" className="block text-sm font-medium text-slate-700">
                     Minimum Android
                   </label>
                   <input
@@ -399,17 +657,67 @@ export function ApkFormModal({
                     value={minAndroid}
                     onChange={(e) => setMinAndroid(e.target.value)}
                     placeholder="Android 9.0+"
-                    className="mt-1.5 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/15"
+                    className="mt-1.5 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-700 focus:outline-none"
                   />
+                </div>
+
+                <div>
+                  <label htmlFor="apk-rating" className="block text-sm font-medium text-slate-700">
+                    Rating (0 - 5)
+                  </label>
+                  <input
+                    id="apk-rating"
+                    type="number"
+                    step="0.1"
+                    min="0"
+                    max="5"
+                    value={rating}
+                    onChange={(e) => setRating(e.target.value)}
+                    className="mt-1.5 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 font-mono text-sm tabular-nums text-slate-900 focus:border-emerald-700 focus:outline-none"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label
+                      htmlFor="apk-reviews"
+                      className="block text-sm font-medium text-slate-700"
+                    >
+                      Reviews
+                    </label>
+                    <input
+                      id="apk-reviews"
+                      type="text"
+                      maxLength={40}
+                      value={reviewsLabel}
+                      onChange={(e) => setReviewsLabel(e.target.value)}
+                      placeholder="5M reviews"
+                      className="mt-1.5 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-700 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="apk-age" className="block text-sm font-medium text-slate-700">
+                      Age rating
+                    </label>
+                    <select
+                      id="apk-age"
+                      value={ageRating}
+                      onChange={(e) => setAgeRating(e.target.value)}
+                      className="mt-1.5 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-700 focus:outline-none"
+                    >
+                      <option value="3+">3+</option>
+                      <option value="7+">7+</option>
+                      <option value="12+">12+</option>
+                      <option value="16+">16+</option>
+                      <option value="18+">18+</option>
+                    </select>
+                  </div>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label
-                    htmlFor="apk-package"
-                    className="block text-sm font-medium text-slate-700"
-                  >
+                  <label htmlFor="apk-package" className="block text-sm font-medium text-slate-700">
                     Package identifier
                   </label>
                   <input
@@ -419,7 +727,7 @@ export function ApkFormModal({
                     value={packageName}
                     onChange={(e) => setPackageName(e.target.value)}
                     placeholder="com.studio.appname"
-                    className="mt-1.5 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 font-mono text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/15"
+                    className="mt-1.5 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 font-mono text-xs text-slate-900 focus:border-emerald-700 focus:outline-none"
                   />
                 </div>
 
@@ -437,37 +745,31 @@ export function ApkFormModal({
                     value={downloadUrl}
                     onChange={(e) => setDownloadUrl(e.target.value)}
                     placeholder="https://example.com/app.apk"
-                    className="mt-1.5 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 font-mono text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/15"
+                    className="mt-1.5 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 font-mono text-xs text-slate-900 focus:border-emerald-700 focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label
-                  htmlFor="apk-description"
-                  className="block text-sm font-medium text-slate-700"
-                >
-                  Description *
+                <label htmlFor="apk-description" className="block text-sm font-medium text-slate-700">
+                  About this app *
                 </label>
                 <textarea
                   id="apk-description"
                   rows={3}
                   required
                   minLength={10}
-                  maxLength={800}
+                  maxLength={1200}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Summarize what this APK does and its main highlights..."
-                  className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/15"
+                  placeholder="Describe your app features..."
+                  className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-700 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label
-                  htmlFor="apk-changelog"
-                  className="block text-sm font-medium text-slate-700"
-                >
-                  Release notes
+                <label htmlFor="apk-changelog" className="block text-sm font-medium text-slate-700">
+                  What&apos;s new
                 </label>
                 <input
                   id="apk-changelog"
@@ -476,7 +778,7 @@ export function ApkFormModal({
                   value={changelog}
                   onChange={(e) => setChangelog(e.target.value)}
                   placeholder="Bug fixes, performance updates, or new features"
-                  className="mt-1.5 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/15"
+                  className="mt-1.5 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-700 focus:outline-none"
                 />
               </div>
 
@@ -529,14 +831,14 @@ export function ApkFormModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="inline-flex min-h-[42px] items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
+                  className="inline-flex min-h-[42px] items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  disabled={submitting || uploadingBanner}
-                  className="inline-flex min-h-[42px] items-center rounded-lg bg-emerald-700 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 disabled:opacity-60"
+                  disabled={submitting || processingSlot !== null}
+                  className="inline-flex min-h-[42px] items-center rounded-lg bg-emerald-700 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"
                 >
                   {submitting
                     ? 'Saving...'
