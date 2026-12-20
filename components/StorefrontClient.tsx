@@ -115,9 +115,13 @@ export function StorefrontClient({
 
       if (item.downloadUrl && /^https?:\/\//i.test(item.downloadUrl)) {
         const nextDownloads = item.downloads + 1;
-        setApks((prev) =>
-          prev.map((a) => (a.id === item.id ? { ...a, downloads: nextDownloads } : a))
-        );
+        setApks((prev) => {
+          const next = prev.map((a) =>
+            a.id === item.id ? { ...a, downloads: nextDownloads } : a
+          );
+          saveLocalApks(next);
+          return next;
+        });
         setSelectedApk((prev) =>
           prev && prev.id === item.id ? { ...prev, downloads: nextDownloads } : prev
         );
@@ -163,8 +167,15 @@ export function StorefrontClient({
         anchor.remove();
         window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
         const nextDownloads = item.downloads + 1;
-        setApks((prev) =>
-          prev.map((a) => (a.id === item.id ? { ...a, downloads: nextDownloads } : a))
+        setApks((prev) => {
+          const next = prev.map((a) =>
+            a.id === item.id ? { ...a, downloads: nextDownloads } : a
+          );
+          saveLocalApks(next);
+          return next;
+        });
+        setSelectedApk((prev) =>
+          prev && prev.id === item.id ? { ...prev, downloads: nextDownloads } : prev
         );
         showToast(`Downloaded ${item.name} (${formatSizeMb(item.sizeMb)})`);
         return;
@@ -387,6 +398,29 @@ export function StorefrontClient({
                         {downloadingId === apk.id ? 'Starting' : 'Download'}
                       </button>
                     </div>
+
+                    {apk.screenshots && apk.screenshots.length > 0 && (
+                      <div
+                        className="mt-3 flex gap-2 overflow-x-auto pb-1 snap-x snap-mandatory"
+                        aria-label={`${apk.name} slider images`}
+                      >
+                        {apk.screenshots.slice(0, 4).map((shotUrl, idx) => (
+                          <button
+                            key={`${apk.id}-card-shot-${idx}`}
+                            type="button"
+                            onClick={() => setSelectedApk(apk)}
+                            aria-label={`View ${apk.name} slider image ${idx + 1}`}
+                            className="relative aspect-[9/14] w-[62px] shrink-0 snap-start overflow-hidden rounded-lg border border-slate-200 bg-slate-900 transition-transform hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-emerald-700"
+                          >
+                            <BannerImage
+                              key={shotUrl}
+                              src={shotUrl}
+                              alt={`${apk.name} preview ${idx + 1}`}
+                            />
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </motion.article>
               ))}

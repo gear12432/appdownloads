@@ -189,6 +189,31 @@ export function HeroSlider({
           </span>
         </div>
       )}
+
+      {/* Admin-uploaded slider screenshots shown below the Download APK button */}
+      {current.screenshots && current.screenshots.length > 0 && (
+        <div
+          className="mt-4 flex gap-3 overflow-x-auto pb-1 snap-x snap-mandatory"
+          aria-label={`${current.name} preview images`}
+        >
+          {current.screenshots.slice(0, 4).map((shotUrl, idx) => (
+            <button
+              key={`${current.id}-hero-shot-${idx}`}
+              type="button"
+              onClick={() => onSelectDetail(current)}
+              aria-label={`Preview ${current.name} screenshot ${idx + 1}`}
+              className="group relative aspect-[9/16] w-[30%] min-w-[116px] max-w-[160px] shrink-0 snap-start overflow-hidden rounded-xl border border-slate-200 bg-slate-900 transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+            >
+              <BannerImage
+                key={shotUrl}
+                src={shotUrl}
+                alt={`${current.name} slider image ${idx + 1}`}
+                className="transition-transform duration-300 group-hover:scale-105"
+              />
+            </button>
+          ))}
+        </div>
+      )}
     </section>
   );
 }

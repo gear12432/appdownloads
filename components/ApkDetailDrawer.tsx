@@ -156,44 +156,44 @@ export function ApkDetailDrawer({
               </div>
 
               {/* Play Store Horizontal Stats Strip */}
-              <div className="mt-6 flex items-center gap-0 overflow-x-auto pb-1">
-                <div className="flex min-w-[92px] flex-1 flex-col items-center px-2 text-center">
-                  <span className="inline-flex items-center gap-1 text-sm font-semibold tabular-nums text-[#F1F3F4]">
+              <div className="mt-6 flex items-center justify-between">
+                <div className="flex min-w-0 flex-1 flex-col items-center px-1 text-center">
+                  <span className="inline-flex items-center gap-1 text-[13px] font-semibold tabular-nums text-[#F1F3F4]">
                     {(apk.rating || 4.5).toFixed(1)}
                     <Star className="h-3.5 w-3.5 fill-[#F1F3F4] text-[#F1F3F4]" />
                   </span>
-                  <span className="mt-1 whitespace-nowrap text-[11px] text-[#9AA0A6]">
+                  <span className="mt-1 truncate max-w-full text-[10px] text-[#9AA0A6]">
                     {apk.reviewsLabel || 'Reviews'}
                   </span>
                 </div>
 
                 <div className="h-7 w-px shrink-0 bg-[#2F3136]" aria-hidden="true" />
 
-                <div className="flex min-w-[92px] flex-1 flex-col items-center px-2 text-center">
+                <div className="flex min-w-0 flex-1 flex-col items-center px-1 text-center">
                   <span className="inline-flex h-[18px] items-center justify-center rounded-[3px] border border-[#E8EAED] px-1 text-[10px] font-bold leading-none text-[#F1F3F4]">
                     {apk.ageRating || '3+'}
                   </span>
-                  <span className="mt-1 whitespace-nowrap text-[11px] text-[#9AA0A6]">
+                  <span className="mt-1 truncate max-w-full text-[10px] text-[#9AA0A6]">
                     Rated for {apk.ageRating || '3+'}
                   </span>
                 </div>
 
                 <div className="h-7 w-px shrink-0 bg-[#2F3136]" aria-hidden="true" />
 
-                <div className="flex min-w-[88px] flex-1 flex-col items-center px-2 text-center">
+                <div className="flex min-w-0 flex-1 flex-col items-center px-1 text-center">
                   <Download className="h-4 w-4 text-[#F1F3F4]" aria-hidden="true" />
-                  <span className="mt-1 whitespace-nowrap font-mono text-[11px] tabular-nums text-[#9AA0A6]">
+                  <span className="mt-1 truncate max-w-full font-mono text-[10px] tabular-nums text-[#9AA0A6]">
                     {formatSizeMb(apk.sizeMb)}
                   </span>
                 </div>
 
                 <div className="h-7 w-px shrink-0 bg-[#2F3136]" aria-hidden="true" />
 
-                <div className="flex min-w-[84px] flex-1 flex-col items-center px-2 text-center">
-                  <span className="text-sm font-semibold tabular-nums text-[#F1F3F4]">
+                <div className="flex min-w-0 flex-1 flex-col items-center px-1 text-center">
+                  <span className="text-[13px] font-semibold tabular-nums text-[#F1F3F4]">
                     {formatDownloads(apk.downloads)}
                   </span>
-                  <span className="mt-1 whitespace-nowrap text-[11px] text-[#9AA0A6]">
+                  <span className="mt-1 truncate max-w-full text-[10px] text-[#9AA0A6]">
                     Downloads
                   </span>
                 </div>
@@ -211,20 +211,36 @@ export function ApkDetailDrawer({
                 </button>
               </div>
 
-              {/* 4-Image Scrollable Slider Screenshots */}
-              <div className="mt-6 -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2">
-                {gallery.map((shotUrl, idx) => (
-                  <button
-                    key={`${apk.id}-shot-${idx}`}
-                    type="button"
-                    onClick={() => setLightboxIdx(idx)}
-                    aria-label={`View screenshot ${idx + 1}`}
-                    className="relative aspect-[9/16] w-[54%] min-w-[165px] max-w-[205px] shrink-0 snap-start overflow-hidden rounded-xl border border-[#2C2D33] bg-[#1E1F24] transition-transform active:scale-[0.98]"
-                  >
-                    <BannerImage src={shotUrl} alt={`${apk.name} screenshot ${idx + 1}`} />
-                  </button>
-                ))}
-              </div>
+              {/* Admin-uploaded Slider Screenshots directly below Install / Download button */}
+              {gallery.length > 0 && (
+                <div
+                  className={
+                    gallery.length === 1
+                      ? 'mt-6'
+                      : 'mt-6 -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2'
+                  }
+                >
+                  {gallery.map((shotUrl, idx) => (
+                    <button
+                      key={`${apk.id}-shot-${idx}`}
+                      type="button"
+                      onClick={() => setLightboxIdx(idx)}
+                      aria-label={`View screenshot ${idx + 1}`}
+                      className={
+                        gallery.length === 1
+                          ? 'relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-[#2C2D33] bg-[#1E1F24] transition-transform active:scale-[0.99]'
+                          : 'relative aspect-[9/16] w-[54%] min-w-[165px] max-w-[205px] shrink-0 snap-start overflow-hidden rounded-xl border border-[#2C2D33] bg-[#1E1F24] transition-transform active:scale-[0.98]'
+                      }
+                    >
+                      <BannerImage
+                        key={shotUrl}
+                        src={shotUrl}
+                        alt={`${apk.name} screenshot ${idx + 1}`}
+                      />
+                    </button>
+                  ))}
+                </div>
+              )}
 
               {/* About this app */}
               <div className="mt-6">
@@ -369,6 +385,7 @@ export function ApkDetailDrawer({
               )}
               <div className="max-h-[86vh] max-w-md overflow-hidden rounded-2xl border border-white/15">
                 <BannerImage
+                  key={gallery[lightboxIdx]}
                   src={gallery[lightboxIdx]}
                   alt={`${apk.name} screenshot ${lightboxIdx + 1}`}
                   className="max-h-[86vh] w-auto object-contain"

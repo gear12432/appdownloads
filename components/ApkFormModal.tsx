@@ -2,10 +2,9 @@
 
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Upload, X, Check, ImagePlus } from 'lucide-react';
+import { Upload, X, ImagePlus } from 'lucide-react';
 import {
   APK_CATEGORIES,
-  BANNER_PRESETS,
   type ApkCategory,
   type ApkItem,
 } from '@/lib/types';
@@ -63,7 +62,13 @@ function isSafeImageInput(value: string): boolean {
   if (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)) {
     return v.length <= 320_000;
   }
-  return /^(https?:\/\/.+|\.?\/(images|api\/uploads)\/.+)$/i.test(v);
+  return /^(https?:\/\/.+|\.?\/(images|api\/uploads|public\/images)\/.+)$/i.test(v);
+}
+
+function isPresetBannerUrl(url: string): boolean {
+  return /\/images\/banner-(neon-racer|photo-studio|sound-wave|cloud-vault|video-editor|fitness-tracker)\.jpg$/i.test(
+    url.trim()
+  );
 }
 
 export function ApkFormModal({
@@ -83,8 +88,14 @@ export function ApkFormModal({
   const [version, setVersion] = useState(() => editingApk?.version ?? 'v1.0.0');
   const [sizeMb, setSizeMb] = useState(() => (editingApk ? String(editingApk.sizeMb) : '42.5'));
   const [category, setCategory] = useState<ApkCategory>(() => editingApk?.category ?? 'Tools');
-  const [bannerUrl, setBannerUrl] = useState(() => editingApk?.bannerUrl ?? BANNER_PRESETS[0].url);
-  const [logoUrl, setLogoUrl] = useState(() => editingApk?.logoUrl ?? '');
+  const [bannerUrl, setBannerUrl] = useState(() =>
+    editingApk?.bannerUrl && !isPresetBannerUrl(editingApk.bannerUrl)
+      ? editingApk.bannerUrl
+      : ''
+  );
+  const [logoUrl, setLogoUrl] = useState(() =>
+    editingApk?.logoUrl && !isPresetBannerUrl(editingApk.logoUrl) ? editingApk.logoUrl : ''
+  );
   const [screenshots, setScreenshots] = useState<string[]>(() => {
     const existing = editingApk?.screenshots ?? [];
     return [0, 1, 2, 3].map((i) => existing[i] ?? '');
@@ -187,7 +198,7 @@ export function ApkFormModal({
     }
     setProcessingSlot(`shot-${slotIdx}`);
     try {
-      const dataUrl = await compressImageToDataUrl(file, 540, 0.72);
+      const dataUrl = await compressImageToDataUrl(file, 420, 0.62);
       setScreenshots((prev) => {
         const next = [...prev];
         next[slotIdx] = dataUrl;
@@ -215,7 +226,7 @@ export function ApkFormModal({
           setError(problem);
           continue;
         }
-        const dataUrl = await compressImageToDataUrl(file, 540, 0.72);
+        const dataUrl = await compressImageToDataUrl(file, 420, 0.62);
         while (targetIdx < 4 && next[targetIdx] && files.length < 4) {
           targetIdx++;
         }
@@ -242,10 +253,12 @@ export function ApkFormModal({
       return;
     }
 
-    const trimmedBanner = bannerUrl.trim();
-    if (!isSafeImageInput(trimmedBanner)) {
-      setError('Pick a banner image, preset, or valid https:// URL.');
-      return;
+    const cleanedShots = screenshots.map((s) => s.trim()).filter((s) => s.length > 0).slice(0, 4);
+    for (const shot of cleanedShots) {
+      if (!isSafeImageInput(shot)) {
+        setError('Each slider image must be a valid JPG, PNG, or WebP image.');
+        return;
+      }
     }
 
     const trimmedLogo = logoUrl.trim();
@@ -254,12 +267,11 @@ export function ApkFormModal({
       return;
     }
 
-    const cleanedShots = screenshots.map((s) => s.trim()).filter((s) => s.length > 0).slice(0, 4);
-    for (const shot of cleanedShots) {
-      if (!isSafeImageInput(shot)) {
-        setError('Each slider image must be a valid JPG, PNG, or WebP image.');
-        return;
-      }
+    const trimmedBanner =
+      bannerUrl.trim() || trimmedLogo || cleanedShots[0] || editingApk?.bannerUrl || '';
+    if (!trimmedBanner || !isSafeImageInput(trimmedBanner)) {
+      setError('Please pick at least an app logo, slider image, or banner image.');
+      return;
     }
 
     const trimmedDownload = downloadUrl.trim();
@@ -349,8 +361,12 @@ export function ApkFormModal({
             <form onSubmit={handleSubmit} className="space-y-6 p-6">
               {/* App Logo Picker */}
               <div className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center">
-                <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl border border-slate-200 bg-white">
-                  <BannerImage src={logoUrl || bannerUrl} alt="App logo preview" />
+                <div className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-dashed border-slate-300 bg-white">
+                  {logoUrl || bannerUrl ? (
+                    <BannerImage src={logoUrl || bannerUrl} alt="App logo preview" />
+                  ) : (
+                    <ImagePlus className="h-6 w-6 text-slate-400" />
+                  )}
                 </div>
                 <div className="min-w-0 flex-1 space-y-2">
                   <label className="block text-sm font-semibold text-slate-900">
@@ -406,7 +422,7 @@ export function ApkFormModal({
                       Slider screenshots (4 images)
                     </label>
                     <p className="text-xs text-slate-500">
-                      Shown as the swipeable gallery inside the app detail screen.
+                      Shown directly below the Download / Install button on the user website.
                     </p>
                   </div>
                   <input
@@ -445,7 +461,7 @@ export function ApkFormModal({
                         <div className="relative aspect-[9/14] w-full overflow-hidden rounded-xl border border-dashed border-slate-300 bg-slate-50">
                           {shot ? (
                             <>
-                              <BannerImage src={shot} alt={`Slider image ${idx + 1}`} />
+                              <BannerImage key={shot} src={shot} alt={`Slider image ${idx + 1}`} />
                               <button
                                 type="button"
                                 onClick={() =>
@@ -491,17 +507,30 @@ export function ApkFormModal({
                 </div>
               </div>
 
-              {/* Banner Image Picker */}
+              {/* Optional Custom Homepage Banner Upload (no preset images) */}
               <div>
-                <label className="block text-sm font-semibold text-slate-900">
-                  Homepage banner image
-                </label>
-
-                <div className="mt-2 relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
-                  <BannerImage src={bannerUrl} alt={name || 'Banner preview'} />
+                <div className="flex items-center justify-between">
+                  <label className="block text-sm font-semibold text-slate-900">
+                    Homepage banner (optional)
+                  </label>
+                  {bannerUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setBannerUrl('')}
+                      className="text-xs font-medium text-red-600 hover:text-red-700"
+                    >
+                      Remove banner
+                    </button>
+                  )}
                 </div>
 
-                <div className="mt-3 flex flex-wrap items-center gap-2.5">
+                {bannerUrl && (
+                  <div className="mt-2 relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+                    <BannerImage key={bannerUrl} src={bannerUrl} alt={name || 'Banner preview'} />
+                  </div>
+                )}
+
+                <div className="mt-2 flex flex-wrap items-center gap-2.5">
                   <input
                     ref={bannerInputRef}
                     type="file"
@@ -525,38 +554,12 @@ export function ApkFormModal({
                     onChange={(e) => setBannerUrl(e.target.value)}
                     placeholder={
                       bannerUrl.startsWith('data:')
-                        ? 'Custom device banner selected (or paste https:// URL)'
-                        : 'Or paste https:// banner URL'
+                        ? 'Custom banner picked from device'
+                        : 'Optional https:// banner URL (defaults to logo/slider)'
                     }
                     aria-label="Banner image URL"
                     className="h-[38px] min-w-[200px] flex-1 rounded-lg border border-slate-300 bg-white px-3 text-xs font-mono text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/15"
                   />
-                </div>
-
-                <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
-                  {BANNER_PRESETS.map((preset) => {
-                    const selected = bannerUrl === preset.url;
-                    return (
-                      <button
-                        key={preset.id}
-                        type="button"
-                        onClick={() => setBannerUrl(preset.url)}
-                        title={preset.label}
-                        className={`relative aspect-[16/10] overflow-hidden rounded-lg border transition-all ${
-                          selected
-                            ? 'border-emerald-700 ring-2 ring-emerald-700/30'
-                            : 'border-slate-200 hover:border-slate-400'
-                        }`}
-                      >
-                        <BannerImage src={preset.url} alt={preset.label} />
-                        {selected && (
-                          <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-emerald-700 text-white">
-                            <Check className="h-3 w-3" />
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
                 </div>
               </div>
 

@@ -151,20 +151,20 @@
     .ps-dev { margin: 5px 0 0; font-size: 14px; font-weight: 500; color: #a8c7fa; }
     .ps-sub { margin: 3px 0 0; font-size: 12px; color: #9aa0a6; }
     .ps-stats {
-      margin-top: 24px; display: flex; align-items: center; overflow-x: auto; padding-bottom: 4px;
+      margin-top: 22px; display: flex; align-items: center; justify-content: space-between;
     }
     .ps-stat {
-      flex: 1; min-width: 82px; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 8px;
+      flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 4px;
     }
-    .ps-stat-val { font-size: 14px; font-weight: 600; color: #f1f3f4; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
-    .ps-stat-lbl { font-size: 11px; color: #9aa0a6; margin-top: 4px; white-space: nowrap; }
+    .ps-stat-val { font-size: 13px; font-weight: 600; color: #f1f3f4; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+    .ps-stat-lbl { font-size: 10px; color: #9aa0a6; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
     .ps-div { width: 1px; height: 28px; background: #2f3136; flex-shrink: 0; }
     .ps-age-box {
       display: inline-flex; align-items: center; justify-content: center; height: 18px; padding: 0 4px;
       border: 1.5px solid #e8eaed; border-radius: 3px; font-size: 10px; font-weight: 700; color: #f1f3f4; line-height: 1;
     }
     .ps-install {
-      margin-top: 24px; width: 100%; min-height: 46px; border-radius: 999px; border: none;
+      margin-top: 22px; width: 100%; min-height: 46px; border-radius: 999px; border: none;
       background: #a8c7fa; color: #062e6f; font-size: 15px; font-weight: 600; cursor: pointer;
       transition: background 0.15s ease;
     }
@@ -173,12 +173,20 @@
       margin: 22px -20px 0; padding: 0 20px 8px; display: flex; gap: 12px;
       overflow-x: auto; scroll-snap-type: x mandatory;
     }
+    .ps-shots.single { margin: 22px 0 0; padding: 0; display: block; }
     .ps-shot {
-      flex: 0 0 54%; min-width: 165px; max-width: 205px; aspect-ratio: 9 / 16;
+      flex: 0 0 54%; min-width: 160px; max-width: 205px; aspect-ratio: 9 / 16;
       border-radius: 12px; overflow: hidden; border: 1px solid #2c2d33; background: #1e1f24;
-      scroll-snap-align: start; padding: 0; cursor: pointer;
+      scroll-snap-align: start; padding: 0; cursor: pointer; display: block;
     }
+    .ps-shots.single .ps-shot { width: 100%; max-width: 100%; aspect-ratio: 16 / 10; }
     .ps-shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hero-shots-strip { margin-top: 14px; display: flex; gap: 12px; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x mandatory; }
+    .hero-shot-card { flex: 0 0 30%; min-width: 112px; max-width: 160px; aspect-ratio: 9 / 16; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: #0f172a; padding: 0; cursor: pointer; scroll-snap-align: start; }
+    .hero-shot-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .card-shots-strip { margin-top: 12px; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scroll-snap-type: x mandatory; }
+    .card-shot-thumb { flex: 0 0 58px; width: 58px; aspect-ratio: 9 / 14; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); background: #0f172a; padding: 0; cursor: pointer; scroll-snap-align: start; }
+    .card-shot-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .ps-about-head {
       margin-top: 22px; width: 100%; background: none; border: none; padding: 0; color: #f1f3f4;
       display: flex; align-items: center; justify-content: space-between; cursor: pointer; text-align: left;
@@ -506,13 +514,24 @@
           .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
       }
+      function isPresetBannerUrl(url) {
+        return /\/images\/banner-(neon-racer|photo-studio|sound-wave|cloud-vault|video-editor|fitness-tracker)\.jpg$/i.test(String(url || '').trim());
+      }
+      function isValidShotUrl(url) {
+        var u = String(url || '').trim();
+        if (!u) return false;
+        if (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u)) return true;
+        if (/^https?:\/\//i.test(u)) return true;
+        if (u.indexOf('./public/images/') === 0 || u.indexOf('/images/') === 0) return true;
+        return false;
+      }
       function safeImg(url) {
         var u = String(url || '').trim();
         if (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u)) return u;
         if (/^https?:\/\//i.test(u)) return u;
         if (u.indexOf('./public/images/') === 0) return u;
         if (u.indexOf('/images/') === 0) return './public' + u;
-        return './public/images/banner-neon-racer.jpg';
+        return '';
       }
       function safeHref(url) {
         var u = String(url || '').trim();
@@ -529,13 +548,13 @@
         return String(Math.floor(n));
       }
       function hydrateItem(raw) {
-        var banner = safeImg(raw.bannerUrl);
         var shots = Array.isArray(raw.screenshots)
-          ? raw.screenshots.filter(function (s) { return typeof s === 'string' && s.trim(); }).slice(0, 4).map(safeImg)
+          ? raw.screenshots.filter(isValidShotUrl).slice(0, 4).map(safeImg).filter(Boolean)
           : [];
+        var banner = safeImg(raw.bannerUrl) || shots[0] || safeImg(raw.logoUrl);
         return Object.assign({}, raw, {
           bannerUrl: banner,
-          logoUrl: raw.logoUrl ? safeImg(raw.logoUrl) : banner,
+          logoUrl: safeImg(raw.logoUrl) || banner,
           screenshots: shots,
           rating: typeof raw.rating === 'number' ? raw.rating : 4.5,
           reviewsLabel: raw.reviewsLabel || '1.2K reviews',
@@ -555,8 +574,10 @@
       function saveLocal() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state.apks));
+          return true;
         } catch (e) {
-          showToast('Storage full — try smaller images.');
+          showToast('Storage full — remove large unused apps or pick smaller images.');
+          return false;
         }
       }
       var toastTimer;
@@ -565,7 +586,7 @@
         el.textContent = msg;
         el.classList.remove('hidden');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () { el.classList.add('hidden'); }, 3000);
+        toastTimer = setTimeout(function () { el.classList.add('hidden'); }, 3200);
       }
 
       function compressImage(file, maxW, quality) {
@@ -577,11 +598,12 @@
             var c = document.createElement('canvas');
             c.width = Math.max(1, Math.round(img.width * scale));
             c.height = Math.max(1, Math.round(img.height * scale));
-            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            var ctx = c.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, c.width, c.height);
+            ctx.drawImage(img, 0, 0, c.width, c.height);
             URL.revokeObjectURL(url);
-            var out = c.toDataURL('image/webp', quality);
-            if (out.indexOf('data:image/webp') !== 0) out = c.toDataURL('image/jpeg', quality);
-            resolve(out);
+            resolve(c.toDataURL('image/jpeg', quality));
           };
           img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('Invalid image')); };
           img.src = url;
@@ -636,14 +658,16 @@
       function openDetail(id) {
         var apk = state.apks.find(function (a) { return a.id === id; });
         if (!apk) return;
-        var gallery = apk.screenshots && apk.screenshots.length ? apk.screenshots.slice(0, 4) : [apk.bannerUrl];
+        var rawShots = Array.isArray(apk.screenshots) ? apk.screenshots.filter(isValidShotUrl).slice(0, 4).map(safeImg).filter(Boolean) : [];
+        var gallery = rawShots.length ? rawShots : (safeImg(apk.bannerUrl) ? [safeImg(apk.bannerUrl)] : []);
         var saved = state.savedIds.indexOf(apk.id) !== -1;
         var root = document.getElementById('modal-root');
 
         function drawDetail(expanded) {
           var shotsHtml = gallery.map(function (u, i) {
-            return '<button type="button" class="ps-shot" data-lb="' + i + '" aria-label="View screenshot ' + (i + 1) + '"><img src="' + esc(safeImg(u)) + '" alt="' + esc(apk.name) + ' screenshot ' + (i + 1) + '" /></button>';
+            return '<button type="button" class="ps-shot" data-lb="' + i + '" aria-label="View screenshot ' + (i + 1) + '"><img src="' + esc(u) + '" alt="' + esc(apk.name) + ' screenshot ' + (i + 1) + '" onerror="this.parentElement.style.display=\'none\';" /></button>';
           }).join('');
+          var logoSrc = safeImg(apk.logoUrl || apk.bannerUrl);
           root.innerHTML =
             '<div class="ps-overlay" id="ps-bg">' +
               '<div class="ps-sheet" role="dialog" aria-modal="true">' +
@@ -656,7 +680,7 @@
                 '</div>' +
                 '<div class="ps-scroll">' +
                   '<div class="ps-head">' +
-                    '<div class="ps-logo"><img src="' + esc(safeImg(apk.logoUrl || apk.bannerUrl)) + '" alt="' + esc(apk.name) + ' logo" /></div>' +
+                    '<div class="ps-logo">' + (logoSrc ? '<img src="' + esc(logoSrc) + '" alt="' + esc(apk.name) + ' logo" />' : '') + '</div>' +
                     '<div style="min-width:0;flex:1;">' +
                       '<h2 class="ps-title">' + esc(apk.name) + '</h2>' +
                       '<p class="ps-dev">' + esc(apk.developer || 'Independent') + '</p>' +
@@ -673,7 +697,7 @@
                     '<div class="ps-stat"><span class="ps-stat-val font-mono">' + esc(fmtDl(apk.downloads)) + '</span><span class="ps-stat-lbl">Downloads</span></div>' +
                   '</div>' +
                   '<button type="button" class="ps-install" id="ps-install">Install</button>' +
-                  '<div class="ps-shots">' + shotsHtml + '</div>' +
+                  (gallery.length ? '<div class="ps-shots' + (gallery.length === 1 ? ' single' : '') + '">' + shotsHtml + '</div>' : '') +
                   '<button type="button" class="ps-about-head" id="ps-about-toggle">' +
                     '<h3>About this app</h3><span style="color:#9aa0a6;font-size:20px;">' + (expanded ? '&#8595;' : '&#8594;') + '</span>' +
                   '</button>' +
@@ -729,18 +753,16 @@
 
       function openForm(editingId) {
         var existing = editingId ? state.apks.find(function (a) { return a.id === editingId; }) : null;
-        var currentBanner = existing ? existing.bannerUrl : PRESETS[0].url;
-        var currentLogo = existing ? (existing.logoUrl || '') : '';
+        var currentBanner = existing && existing.bannerUrl && !isPresetBannerUrl(existing.bannerUrl) ? existing.bannerUrl : '';
+        var currentLogo = existing && existing.logoUrl && !isPresetBannerUrl(existing.logoUrl) ? existing.logoUrl : '';
         var shots = [0, 1, 2, 3].map(function (i) {
-          return existing && existing.screenshots && existing.screenshots[i] ? existing.screenshots[i] : '';
+          return existing && existing.screenshots && existing.screenshots[i] && isValidShotUrl(existing.screenshots[i]) ? existing.screenshots[i] : '';
         });
+        var busyCount = 0;
 
         var root = document.getElementById('modal-root');
         var catOptions = CATEGORIES.map(function (c) {
           return '<option value="' + esc(c) + '"' + (existing && existing.category === c ? ' selected' : '') + '>' + esc(c) + '</option>';
-        }).join('');
-        var presetBtns = PRESETS.map(function (p) {
-          return '<button type="button" class="preset-btn' + (currentBanner === p.url ? ' selected' : '') + '" data-url="' + esc(p.url) + '" title="' + esc(p.label) + '"><img src="' + esc(p.url) + '" alt="' + esc(p.label) + '" /></button>';
         }).join('');
 
         root.innerHTML =
@@ -749,7 +771,7 @@
               '<div class="modal-head"><h2>' + (existing ? 'Edit APK Listing' : 'Upload New APK') + '</h2><button type="button" class="btn btn-outline btn-sm" id="m-close">&times;</button></div>' +
               '<form class="modal-body" id="apk-form">' +
                 '<div class="logo-box">' +
-                  '<div class="logo-prev"><img id="f-logo-prev" src="' + esc(safeImg(currentLogo || currentBanner)) + '" alt="App logo preview" /></div>' +
+                  '<div class="logo-prev" id="f-logo-box" style="display:flex;align-items:center;justify-content:center;color:var(--subtle);font-size:11px;">' + (safeImg(currentLogo || currentBanner) ? '<img id="f-logo-prev" src="' + esc(safeImg(currentLogo || currentBanner)) + '" alt="App logo preview" />' : '<span id="f-logo-empty">Logo</span>') + '</div>' +
                   '<div style="flex:1;min-width:0;">' +
                     '<div style="font-size:14px;font-weight:600;margin-bottom:8px;">App logo</div>' +
                     '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
@@ -763,21 +785,25 @@
 
                 '<div style="margin-bottom:18px;">' +
                   '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">' +
-                    '<div><div style="font-size:14px;font-weight:600;">Slider screenshots (4 images)</div><div style="font-size:12px;color:var(--subtle);">Displayed as swipeable gallery cards on the app detail screen.</div></div>' +
+                    '<div><div style="font-size:14px;font-weight:600;">Slider screenshots (4 images)</div><div style="font-size:12px;color:var(--subtle);">Shown directly below the Download / Install button on the user website.</div></div>' +
                     '<input type="file" id="f-multi-shots" accept="image/jpeg,image/png,image/webp" multiple class="hidden" />' +
                     '<button type="button" class="btn btn-sm" id="f-multi-btn" style="background:#ecfdf5;border:1px solid var(--accent);color:var(--accent);">Pick 4 images</button>' +
                   '</div>' +
                   '<div class="shots-grid" id="f-shots-grid"></div>' +
                 '</div>' +
 
-                '<div style="font-size:14px;font-weight:600;margin-bottom:8px;">Homepage banner image</div>' +
-                '<div class="banner-preview"><img id="f-preview" src="' + esc(safeImg(currentBanner)) + '" alt="Banner preview" /></div>' +
-                '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
-                  '<input type="file" id="f-file" accept="image/jpeg,image/png,image/webp" class="hidden" />' +
-                  '<button type="button" class="btn btn-outline btn-sm" id="f-pick">Pick banner from device</button>' +
-                  '<input type="text" id="f-banner-url" class="input font-mono" style="flex:1;min-width:180px;height:34px;font-size:12px;" value="' + esc(currentBanner.indexOf('data:') === 0 ? '' : currentBanner) + '" placeholder="Or paste https:// banner URL" />' +
+                '<div style="margin-bottom:18px;">' +
+                  '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+                    '<span style="font-size:14px;font-weight:600;">Homepage banner (optional)</span>' +
+                    '<button type="button" id="f-banner-rm" class="btn btn-danger-outline btn-sm' + (currentBanner ? '' : ' hidden') + '">Remove</button>' +
+                  '</div>' +
+                  '<div id="f-banner-wrap" class="banner-preview' + (currentBanner ? '' : ' hidden') + '"><img id="f-preview" src="' + esc(safeImg(currentBanner)) + '" alt="Banner preview" /></div>' +
+                  '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
+                    '<input type="file" id="f-file" accept="image/jpeg,image/png,image/webp" class="hidden" />' +
+                    '<button type="button" class="btn btn-outline btn-sm" id="f-pick">Pick banner from device</button>' +
+                    '<input type="text" id="f-banner-url" class="input font-mono" style="flex:1;min-width:180px;height:34px;font-size:12px;" value="' + esc(currentBanner.indexOf('data:') === 0 ? '' : currentBanner) + '" placeholder="Optional https:// URL (defaults to logo/slider)" />' +
+                  '</div>' +
                 '</div>' +
-                '<div class="preset-grid" id="f-presets">' + presetBtns + '</div>' +
 
                 '<div class="form-grid" style="margin-top:18px;">' +
                   '<div class="field"><label>APK name *</label><input id="f-name" class="input" required minlength="2" maxlength="100" value="' + esc(existing ? existing.name : '') + '" placeholder="e.g. GK Errow Plaza" /></div>' +
@@ -802,7 +828,7 @@
                 '</div>' +
                 '<div class="modal-foot">' +
                   '<button type="button" class="btn btn-outline" id="f-cancel">Cancel</button>' +
-                  '<button type="submit" class="btn btn-primary">' + (existing ? 'Save Changes' : 'Publish APK') + '</button>' +
+                  '<button type="submit" class="btn btn-primary" id="f-submit">' + (existing ? 'Save Changes' : 'Publish APK') + '</button>' +
                 '</div>' +
               '</form>' +
             '</div>' +
@@ -813,10 +839,37 @@
         document.getElementById('f-cancel').onclick = close;
         document.getElementById('m-bg').onclick = function (e) { if (e.target.id === 'm-bg') close(); };
 
-        var logoPrev = document.getElementById('f-logo-prev');
+        var logoBox = document.getElementById('f-logo-box');
+        var bannerWrap = document.getElementById('f-banner-wrap');
         var bannerPrev = document.getElementById('f-preview');
+        var bannerRm = document.getElementById('f-banner-rm');
         var bannerInput = document.getElementById('f-banner-url');
         var logoInput = document.getElementById('f-logo-url');
+        var submitBtn = document.getElementById('f-submit');
+
+        function setBusy(delta) {
+          busyCount = Math.max(0, busyCount + delta);
+          submitBtn.disabled = busyCount > 0;
+          submitBtn.textContent = busyCount > 0 ? 'Loading images...' : (existing ? 'Save Changes' : 'Publish APK');
+        }
+        function updateLogoPreview() {
+          var src = safeImg(currentLogo || currentBanner);
+          logoBox.innerHTML = src ? '<img src="' + esc(src) + '" alt="App logo preview" />' : '<span style="color:var(--subtle);font-size:11px;">Logo</span>';
+        }
+        function setBanner(val) {
+          currentBanner = val;
+          var src = safeImg(val);
+          if (src) {
+            bannerPrev.src = src;
+            bannerWrap.classList.remove('hidden');
+            bannerRm.classList.remove('hidden');
+          } else {
+            bannerPrev.removeAttribute('src');
+            bannerWrap.classList.add('hidden');
+            bannerRm.classList.add('hidden');
+          }
+          if (!currentLogo) updateLogoPreview();
+        }
 
         function renderShots() {
           var grid = document.getElementById('f-shots-grid');
@@ -837,7 +890,8 @@
             fi.onchange = function (e) {
               var file = e.target.files && e.target.files[0];
               if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type)) { showToast('Pick a JPG, PNG, or WebP image.'); return; }
-              compressImage(file, 520, 0.72).then(function (d) { shots[i] = d; renderShots(); }).catch(function () { showToast('Could not read image.'); });
+              setBusy(1);
+              compressImage(file, 420, 0.62).then(function (d) { shots[i] = d; renderShots(); }).catch(function () { showToast('Could not read image.'); }).finally(function () { setBusy(-1); });
             };
           });
         }
@@ -846,49 +900,46 @@
         document.getElementById('f-multi-btn').onclick = function () { document.getElementById('f-multi-shots').click(); };
         document.getElementById('f-multi-shots').onchange = function (e) {
           var files = Array.prototype.slice.call(e.target.files || [], 0, 4);
+          if (!files.length) return;
+          setBusy(1);
           Promise.all(files.map(function (file) {
-            return /^image\/(jpeg|png|webp)$/.test(file.type) ? compressImage(file, 520, 0.72) : Promise.resolve('');
+            return /^image\/(jpeg|png|webp)$/.test(file.type) ? compressImage(file, 420, 0.62).catch(function () { return ''; }) : Promise.resolve('');
           })).then(function (results) {
             results.forEach(function (d, i) { if (d) shots[i] = d; });
             renderShots();
-          });
+          }).finally(function () { setBusy(-1); e.target.value = ''; });
         };
 
         document.getElementById('f-logo-pick').onclick = function () { document.getElementById('f-logo-file').click(); };
-        document.getElementById('f-logo-reset').onclick = function () { currentLogo = ''; logoInput.value = ''; logoPrev.src = safeImg(currentBanner); };
+        document.getElementById('f-logo-reset').onclick = function () { currentLogo = ''; logoInput.value = ''; updateLogoPreview(); };
         document.getElementById('f-logo-file').onchange = function (e) {
           var file = e.target.files && e.target.files[0];
           if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type)) { showToast('Pick a JPG, PNG, or WebP logo.'); return; }
-          compressImage(file, 256, 0.82).then(function (d) { currentLogo = d; logoInput.value = ''; logoPrev.src = d; });
+          setBusy(1);
+          compressImage(file, 220, 0.72).then(function (d) { currentLogo = d; logoInput.value = ''; updateLogoPreview(); }).finally(function () { setBusy(-1); });
         };
-        logoInput.oninput = function () { if (logoInput.value.trim()) { currentLogo = logoInput.value.trim(); logoPrev.src = safeImg(currentLogo); } };
+        logoInput.oninput = function () { currentLogo = logoInput.value.trim(); updateLogoPreview(); };
 
-        function setBanner(val) {
-          currentBanner = val;
-          bannerPrev.src = safeImg(val);
-          if (!currentLogo) logoPrev.src = safeImg(val);
-          document.querySelectorAll('#f-presets .preset-btn').forEach(function (b) {
-            b.classList.toggle('selected', b.getAttribute('data-url') === val);
-          });
-        }
-        document.querySelectorAll('#f-presets .preset-btn').forEach(function (b) {
-          b.onclick = function () { var u = b.getAttribute('data-url'); bannerInput.value = u; setBanner(u); };
-        });
-        bannerInput.oninput = function () { if (bannerInput.value.trim()) setBanner(bannerInput.value.trim()); };
+        bannerRm.onclick = function () { bannerInput.value = ''; setBanner(''); };
+        bannerInput.oninput = function () { setBanner(bannerInput.value.trim()); };
         document.getElementById('f-pick').onclick = function () { document.getElementById('f-file').click(); };
         document.getElementById('f-file').onchange = function (e) {
           var file = e.target.files && e.target.files[0];
           if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type)) { showToast('Pick a JPG, PNG, or WebP image.'); return; }
-          compressImage(file, 900, 0.74).then(function (d) { bannerInput.value = ''; setBanner(d); });
+          setBusy(1);
+          compressImage(file, 720, 0.66).then(function (d) { bannerInput.value = ''; setBanner(d); }).finally(function () { setBusy(-1); });
         };
 
         document.getElementById('apk-form').onsubmit = function (e) {
           e.preventDefault();
+          if (busyCount > 0) return;
           var name = document.getElementById('f-name').value.trim();
           var dl = document.getElementById('f-dl').value.trim();
           if (dl && !/^https?:\/\//i.test(dl)) { showToast('Download URL must start with https://'); return; }
-          var finalBanner = safeImg(currentBanner);
-          var finalLogo = currentLogo ? safeImg(currentLogo) : finalBanner;
+          var cleanedShots = shots.filter(isValidShotUrl).slice(0, 4);
+          var finalBanner = safeImg(currentBanner) || safeImg(currentLogo) || cleanedShots[0] || (existing ? safeImg(existing.bannerUrl) : '');
+          if (!finalBanner) { showToast('Pick an app logo, slider image, or banner first.'); return; }
+          var finalLogo = safeImg(currentLogo) || finalBanner;
           var item = {
             id: existing ? existing.id : ((name.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 36) || 'apk') + '-' + Math.random().toString(36).slice(2, 7)),
             name: name,
@@ -904,7 +955,7 @@
             downloadUrl: dl,
             bannerUrl: finalBanner,
             logoUrl: finalLogo,
-            screenshots: shots.filter(Boolean).slice(0, 4),
+            screenshots: cleanedShots,
             description: document.getElementById('f-desc').value.trim(),
             changelog: document.getElementById('f-log').value.trim() || 'Initial release package.',
             isSlider: document.getElementById('f-slider').checked,
@@ -913,14 +964,17 @@
             downloads: existing ? existing.downloads : 0,
             updatedAt: new Date().toISOString()
           };
+          var prevApks = state.apks;
           if (existing) {
             state.apks = state.apks.map(function (a) { return a.id === existing.id ? item : a; });
-            showToast('Updated ' + item.name);
           } else {
             state.apks = [item].concat(state.apks);
-            showToast('Published ' + item.name);
           }
-          saveLocal();
+          if (!saveLocal()) {
+            state.apks = prevApks;
+            return;
+          }
+          showToast((existing ? 'Updated ' : 'Published ') + item.name + (cleanedShots.length ? ' (' + cleanedShots.length + ' slider images)' : ''));
           close();
           render();
         };
@@ -959,6 +1013,14 @@
           var dots = slides.map(function (item, i) {
             return '<button type="button" class="dot' + (i === idx ? ' active' : '') + '" data-dot="' + i + '" aria-label="Slide ' + (i + 1) + '"></button>';
           }).join('');
+          var sShots = Array.isArray(s.screenshots) ? s.screenshots.filter(isValidShotUrl).slice(0, 4).map(safeImg).filter(Boolean) : [];
+          var heroShotsHtml = sShots.length ? (
+            '<div class="hero-shots-strip">' +
+              sShots.map(function (u, i) {
+                return '<button type="button" class="hero-shot-card" data-detail="' + esc(s.id) + '" aria-label="View ' + esc(s.name) + ' screenshot ' + (i + 1) + '"><img src="' + esc(u) + '" alt="' + esc(s.name) + ' screenshot ' + (i + 1) + '" /></button>';
+              }).join('') +
+            '</div>'
+          ) : '';
           heroEl.innerHTML =
             '<div class="slider-stage">' +
               '<img src="' + esc(safeImg(s.bannerUrl)) + '" alt="' + esc(s.name) + '" />' +
@@ -974,7 +1036,8 @@
               '</div>' +
               (slides.length > 1 ? '<div class="slider-arrows"><button type="button" class="arrow-btn" id="sl-prev" aria-label="Previous">&#8249;</button><button type="button" class="arrow-btn" id="sl-next" aria-label="Next">&#8250;</button></div>' : '') +
             '</div>' +
-            (slides.length > 1 ? '<div class="slider-bar"><div class="slider-dots">' + dots + '</div><span class="font-mono" style="font-size:12px;color:var(--subtle);">' + String(idx + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0') + '</span></div>' : '');
+            (slides.length > 1 ? '<div class="slider-bar"><div class="slider-dots">' + dots + '</div><span class="font-mono" style="font-size:12px;color:var(--subtle);">' + String(idx + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0') + '</span></div>' : '') +
+            heroShotsHtml;
 
           var prev = document.getElementById('sl-prev');
           var next = document.getElementById('sl-next');
@@ -1012,6 +1075,14 @@
           grid.innerHTML = '<div style="grid-column:1/-1;background:#fff;border:1px solid var(--border);border-radius:12px;padding:48px 20px;text-align:center;"><strong>No matching APKs found</strong><p style="color:var(--muted);font-size:14px;">Try another search or category.</p></div>';
         } else {
           grid.innerHTML = filtered.map(function (a) {
+            var cShots = Array.isArray(a.screenshots) ? a.screenshots.filter(isValidShotUrl).slice(0, 4).map(safeImg).filter(Boolean) : [];
+            var cardShotsHtml = cShots.length ? (
+              '<div class="card-shots-strip">' +
+                cShots.map(function (u, i) {
+                  return '<button type="button" class="card-shot-thumb" data-detail="' + esc(a.id) + '" aria-label="Preview ' + esc(a.name) + ' screenshot ' + (i + 1) + '"><img src="' + esc(u) + '" alt="' + esc(a.name) + ' preview ' + (i + 1) + '" /></button>';
+                }).join('') +
+              '</div>'
+            ) : '';
             return '<article class="card">' +
               '<button type="button" class="card-img" data-detail="' + esc(a.id) + '" aria-label="Inspect ' + esc(a.name) + '"><img src="' + esc(safeImg(a.bannerUrl)) + '" alt="' + esc(a.name) + '" /></button>' +
               '<div class="card-body">' +
@@ -1022,6 +1093,7 @@
                   '<div class="card-stats font-mono"><span>' + esc(fmtSize(a.sizeMb)) + '</span><span>&middot;</span><span>' + esc(fmtDl(a.downloads)) + ' DL</span></div>' +
                   '<button type="button" class="btn btn-primary btn-sm" data-dl="' + esc(a.id) + '">Download</button>' +
                 '</div>' +
+                cardShotsHtml +
               '</div>' +
             '</article>';
           }).join('');
