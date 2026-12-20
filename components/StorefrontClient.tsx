@@ -451,8 +451,23 @@ export function StorefrontClient({
       <ApkDetailDrawer
         apk={selectedApk}
         onClose={() => setSelectedApk(null)}
-        onDownload={handleDownload}
-        downloadingId={downloadingId}
+        onDownloadRecorded={(item) => {
+          const fb = getFirebaseClient(firebaseConfig);
+          if (fb) {
+            void incrementApkDownloadQuietly(fb.db, item.id);
+          }
+          const nextDownloads = item.downloads + 1;
+          setApks((prev) => {
+            const next = prev.map((a) =>
+              a.id === item.id ? { ...a, downloads: nextDownloads } : a
+            );
+            saveLocalApks(next);
+            return next;
+          });
+          setSelectedApk((prev) =>
+            prev && prev.id === item.id ? { ...prev, downloads: nextDownloads } : prev
+          );
+        }}
       />
 
       {toastMessage && (

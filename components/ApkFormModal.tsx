@@ -747,9 +747,12 @@ export function ApkFormModal({
                     maxLength={500}
                     value={downloadUrl}
                     onChange={(e) => setDownloadUrl(e.target.value)}
-                    placeholder="https://example.com/app.apk"
+                    placeholder="https://github.com/user/repo/releases/download/v1/app.apk"
                     className="mt-1.5 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 font-mono text-xs text-slate-900 focus:border-emerald-700 focus:outline-none"
                   />
+                  <p className="mt-1 text-[11px] text-slate-500">
+                    Use a direct GitHub Releases or raw .apk file link (not a repo page).
+                  </p>
                 </div>
               </div>
 

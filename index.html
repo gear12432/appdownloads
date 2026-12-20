@@ -140,7 +140,7 @@
       color: #e8eaed; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 20px;
     }
     .ps-icon-btn:hover { background: rgba(255,255,255,0.08); }
-    .ps-scroll { flex: 1; overflow-y: auto; padding: 6px 20px 28px; }
+    .ps-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 6px 20px max(24px, env(safe-area-inset-bottom)); }
     .ps-head { display: flex; align-items: flex-start; gap: 16px; margin-top: 4px; }
     .ps-logo {
       width: 72px; height: 72px; border-radius: 18px; overflow: hidden; flex-shrink: 0;
@@ -163,12 +163,50 @@
       display: inline-flex; align-items: center; justify-content: center; height: 18px; padding: 0 4px;
       border: 1.5px solid #e8eaed; border-radius: 3px; font-size: 10px; font-weight: 700; color: #f1f3f4; line-height: 1;
     }
+    .ps-dl-wrap { margin-top: 22px; display: flex; flex-direction: column; gap: 10px; }
     .ps-install {
-      margin-top: 22px; width: 100%; min-height: 46px; border-radius: 999px; border: none;
+      width: 100%; min-height: 46px; border-radius: 999px; border: none;
       background: #a8c7fa; color: #062e6f; font-size: 15px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
       transition: background 0.15s ease;
     }
     .ps-install:hover { background: #c2d8fc; }
+    .ps-install:disabled { opacity: 0.8; cursor: not-allowed; }
+    .ps-install.ps-open { background: #10b981; color: #052e16; }
+    .ps-install.ps-open:hover { background: #34d399; }
+    @keyframes ps-spin { to { transform: rotate(360deg); } }
+    .ps-spinner {
+      width: 16px; height: 16px; border-radius: 999px; flex-shrink: 0;
+      border: 2px solid rgba(6, 46, 111, 0.25); border-top-color: #062e6f;
+      animation: ps-spin 0.75s linear infinite;
+    }
+    .ps-progress-track { height: 6px; width: 100%; border-radius: 999px; background: #2c2d33; overflow: hidden; }
+    .ps-progress-fill { height: 100%; border-radius: 999px; background: #a8c7fa; transition: width 0.15s ease-out; }
+    .ps-status-ok { text-align: center; font-size: 12px; font-weight: 600; color: #34d399; }
+    .ps-note-box {
+      border: 1px solid #2c2d33; background: #1a1c21; border-radius: 12px;
+      padding: 10px 12px; font-size: 12px; line-height: 1.5; color: #c4c7c5;
+    }
+    .ps-alert-err {
+      border: 1px solid rgba(239,68,68,0.35); background: rgba(239,68,68,0.12); border-radius: 12px;
+      padding: 10px 12px; font-size: 12px; line-height: 1.5; color: #fecaca;
+    }
+    .ps-alert-warn {
+      border: 1px solid rgba(245,158,11,0.35); background: rgba(245,158,11,0.12); border-radius: 12px;
+      padding: 10px 12px; font-size: 12px; line-height: 1.5; color: #fde68a;
+    }
+    .ps-actions-row { display: flex; gap: 8px; }
+    .ps-pill-sec {
+      flex: 1; min-height: 36px; border-radius: 999px; border: 1px solid rgba(16,185,129,0.4);
+      background: rgba(16,185,129,0.12); color: #6ee7b7; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .ps-pill-ghost {
+      min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #3c4043;
+      background: transparent; color: #c4c7c5; font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .ps-link-muted {
+      background: none; border: none; color: #9aa0a6; font-size: 12px; font-weight: 500; cursor: pointer; padding: 4px;
+    }
     .ps-shots {
       margin: 22px -20px 0; padding: 0 20px 8px; display: flex; gap: 12px;
       overflow-x: auto; scroll-snap-type: x mandatory;
@@ -196,19 +234,6 @@
     .ps-extra { margin-top: 20px; padding-top: 16px; border-top: 1px solid #2c2d33; display: grid; gap: 10px; }
     .ps-info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .ps-info-card { background: #1e1f24; border-radius: 12px; padding: 12px; }
-    .ps-bottom-nav {
-      height: 64px; flex-shrink: 0; display: grid; grid-template-columns: repeat(4, 1fr);
-      background: #1a1c20; border-top: 1px solid #26282e; padding: 0 8px;
-    }
-    .ps-bnav-btn {
-      background: none; border: none; color: #c4c7c5; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 500; cursor: pointer;
-    }
-    .ps-bnav-btn.active { color: #a8c7fa; }
-    .ps-bnav-pill {
-      display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 28px; border-radius: 999px;
-    }
-    .ps-bnav-btn.active .ps-bnav-pill { background: #004a77; color: #c2e7ff; }
     @media (min-width: 640px) {
       .ps-overlay { padding: 18px; }
       .ps-sheet { max-width: 460px; height: auto; max-height: 92vh; border-radius: 24px; border: 1px solid #2c2d33; box-shadow: 0 28px 80px rgba(0,0,0,0.6); }
@@ -610,27 +635,92 @@
         });
       }
 
+      function isValidAndroidPackage(pkg) {
+        return /^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z0-9_]+)+$/.test(String(pkg || '').trim());
+      }
+      function buildIntentUrl(pkg) {
+        var clean = String(pkg || '').trim();
+        if (!isValidAndroidPackage(clean)) return null;
+        return 'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=' + clean + ';end';
+      }
+      function fmtBytes(bytes) {
+        var n = Number(bytes) || 0;
+        if (n >= 1048576) return (n / 1048576).toFixed(1) + ' MB';
+        if (n >= 1024) return Math.round(n / 1024) + ' KB';
+        return Math.round(n) + ' B';
+      }
+      function buildApkFilename(appName, version, srcUrl) {
+        try {
+          var p = new URL(srcUrl);
+          var last = p.pathname.split('/').filter(Boolean).pop() || '';
+          if (/\.apk$/i.test(last)) {
+            var c = decodeURIComponent(last).replace(/[^a-zA-Z0-9._-]/g, '-');
+            if (c.length >= 5) return c;
+          }
+        } catch (e) {}
+        var slug = String(appName || 'app').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'app';
+        var ver = String(version || '1.0').replace(/[^a-zA-Z0-9._-]/g, '') || '1.0';
+        return slug + '-' + ver + '.apk';
+      }
+      function normalizeApkDownloadUrl(raw, appName, version) {
+        var trimmed = String(raw || '').trim();
+        if (!trimmed) {
+          return { ok: false, reason: 'No direct APK download URL is configured for this app yet. Add a direct GitHub Releases or raw .apk URL in the Admin Panel.' };
+        }
+        var parsed;
+        try { parsed = new URL(trimmed); } catch (e) {
+          return { ok: false, reason: 'The configured APK download URL is invalid. Please update it with a full https:// link.' };
+        }
+        if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+          return { ok: false, reason: 'Only http:// and https:// APK download URLs are supported.' };
+        }
+        var finalUrl = parsed.toString();
+        if (parsed.hostname === 'github.com') {
+          var parts = parsed.pathname.split('/').filter(Boolean);
+          if (parts.length >= 5 && (parts[2] === 'blob' || parts[2] === 'raw')) {
+            finalUrl = 'https://raw.githubusercontent.com/' + parts[0] + '/' + parts[1] + '/' + parts.slice(3).join('/');
+          } else if (parts.length === 2 || (parts.length === 3 && parts[2] === 'releases')) {
+            return { ok: false, reason: 'This link points to a GitHub webpage instead of an .apk file. Please set the direct GitHub Releases download URL (.apk) in the Admin Panel.' };
+          }
+        }
+        try {
+          var lp = new URL(finalUrl).pathname.toLowerCase();
+          if (lp.endsWith('.html') || lp.endsWith('.htm')) {
+            return { ok: false, reason: 'The download URL points to an HTML webpage instead of an APK file. Please provide a direct .apk download URL.' };
+          }
+        } catch (e) {}
+        return { ok: true, url: finalUrl, filename: buildApkFilename(appName, version, finalUrl) };
+      }
+      function triggerAnchorDownload(href, filename) {
+        var a = document.createElement('a');
+        a.href = href;
+        a.download = filename;
+        a.rel = 'noopener noreferrer';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+      function checkRelatedApp(pkg) {
+        if (!navigator || typeof navigator.getInstalledRelatedApps !== 'function' || !isValidAndroidPackage(pkg)) {
+          return Promise.resolve(false);
+        }
+        return navigator.getInstalledRelatedApps().then(function (list) {
+          return Array.isArray(list) && list.some(function (x) { return x && x.id === pkg.trim(); });
+        }).catch(function () { return false; });
+      }
+
       function downloadApk(id) {
         var apk = state.apks.find(function (a) { return a.id === id; });
         if (!apk) return;
+        var norm = normalizeApkDownloadUrl(apk.downloadUrl, apk.name, apk.version);
+        if (!norm.ok) {
+          openDetail(id);
+          return;
+        }
         apk.downloads = (apk.downloads || 0) + 1;
         saveLocal();
-        var extUrl = safeHref(apk.downloadUrl);
-        if (extUrl) {
-          window.open(extUrl, '_blank', 'noopener,noreferrer');
-          showToast('Opening download for ' + apk.name);
-        } else {
-          var slug = apk.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'package';
-          var text = 'PakVault Package Info\n=====================\nName: ' + apk.name + '\nPackage: ' + apk.packageName + '\nDeveloper: ' + apk.developer + '\nVersion: ' + apk.version + '\nSize: ' + apk.sizeMb.toFixed(1) + ' MB\nCategory: ' + apk.category + '\nRequires: ' + apk.minAndroid + '\n\n' + apk.description;
-          var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-          var a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
-          a.download = slug + '-' + apk.version + '.txt';
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          showToast('Downloaded ' + apk.name + ' (' + fmtSize(apk.sizeMb) + ')');
-        }
+        triggerAnchorDownload(norm.url, norm.filename);
+        showToast('Downloading ' + apk.name + '...');
         render();
       }
 
@@ -663,7 +753,227 @@
         var saved = state.savedIds.indexOf(apk.id) !== -1;
         var root = document.getElementById('modal-root');
 
-        function drawDetail(expanded) {
+        var dl = {
+          phase: 'idle',
+          pct: null,
+          loaded: 0,
+          total: null,
+          url: null,
+          isBlob: false,
+          filename: 'app.apk',
+          error: '',
+          launchError: '',
+          controller: null,
+          closed: false,
+          expanded: false
+        };
+
+        function cleanup() {
+          dl.closed = true;
+          if (dl.controller) { try { dl.controller.abort(); } catch (e) {} dl.controller = null; }
+          if (dl.isBlob && dl.url) { try { URL.revokeObjectURL(dl.url); } catch (e) {} dl.url = null; }
+        }
+
+        function renderDlControl() {
+          var box = document.getElementById('ps-dl-box');
+          if (!box || dl.closed) return;
+          var html = '';
+          if (dl.phase === 'idle') {
+            html = '<button type="button" class="ps-install" id="ps-install">Install</button>';
+          } else if (dl.phase === 'downloading') {
+            var lbl = dl.pct !== null ? ('Downloading ' + dl.pct + '%') : (dl.loaded > 0 ? ('Downloading ' + fmtBytes(dl.loaded)) : 'Downloading...');
+            html = '<button type="button" class="ps-install" disabled aria-busy="true"><span class="ps-spinner" aria-hidden="true"></span><span class="font-mono" style="font-family:inherit;font-variant-numeric:tabular-nums;">' + esc(lbl) + '</span></button>';
+            if (dl.pct !== null) {
+              html += '<div class="ps-progress-track"><div class="ps-progress-fill" style="width:' + dl.pct + '%;"></div></div>';
+              if (dl.total) {
+                html += '<div class="font-mono" style="text-align:center;font-size:11px;color:#9aa0a6;">' + esc(fmtBytes(dl.loaded) + ' / ' + fmtBytes(dl.total)) + '</div>';
+              }
+            }
+          } else if (dl.phase === 'complete' || dl.phase === 'started') {
+            html =
+              '<div class="ps-status-ok">' + (dl.phase === 'complete' ? '&#10003; Download Complete' : '&#10003; Download started in your browser') + '</div>' +
+              '<button type="button" class="ps-install" id="ps-install-apk">Install APK</button>' +
+              '<div class="ps-note-box">' +
+                (dl.isBlob
+                  ? 'Tap Install APK (or open the downloaded file in Chrome Downloads) to launch Android\'s package installer. '
+                  : 'Check Chrome Downloads for progress. Once downloaded, tap the APK file to install. ') +
+                'Android may ask you to allow installing apps from this source.' +
+              '</div>' +
+              '<div class="ps-actions-row">' +
+                '<button type="button" class="ps-pill-sec" id="ps-confirm-open">I\'ve installed it &mdash; Open</button>' +
+                '<button type="button" class="ps-pill-ghost" id="ps-retry">Retry</button>' +
+              '</div>';
+          } else if (dl.phase === 'installed') {
+            html =
+              '<button type="button" class="ps-install ps-open" id="ps-open-app">Open</button>' +
+              '<button type="button" class="ps-link-muted" id="ps-retry">Download APK again</button>';
+          } else if (dl.phase === 'error') {
+            html =
+              '<button type="button" class="ps-install" id="ps-retry">Retry Install</button>' +
+              '<div class="ps-alert-err" role="alert">' + esc(dl.error || 'Download failed. Please retry.') + '</div>';
+          }
+          if (dl.launchError) {
+            html += '<div class="ps-alert-warn" role="alert">' + esc(dl.launchError) + '</div>';
+          }
+          box.innerHTML = html;
+
+          var bInst = document.getElementById('ps-install');
+          var bInstApk = document.getElementById('ps-install-apk');
+          var bConfirm = document.getElementById('ps-confirm-open');
+          var bOpen = document.getElementById('ps-open-app');
+          var bRetry = document.getElementById('ps-retry');
+          if (bInst) bInst.onclick = startDownload;
+          if (bRetry) bRetry.onclick = startDownload;
+          if (bInstApk) bInstApk.onclick = function () { if (dl.url) triggerAnchorDownload(dl.url, dl.filename); };
+          if (bConfirm) bConfirm.onclick = function () {
+            dl.launchError = '';
+            checkRelatedApp(apk.packageName).then(function () {
+              if (dl.closed) return;
+              dl.phase = 'installed';
+              renderDlControl();
+            });
+          };
+          if (bOpen) bOpen.onclick = openInstalledApp;
+        }
+
+        function startDownload() {
+          if (dl.phase === 'downloading' || dl.closed) return;
+          dl.error = '';
+          dl.launchError = '';
+          var norm = normalizeApkDownloadUrl(apk.downloadUrl, apk.name, apk.version);
+          if (!norm.ok) {
+            dl.phase = 'error';
+            dl.error = norm.reason;
+            renderDlControl();
+            return;
+          }
+          if (navigator && navigator.onLine === false) {
+            dl.phase = 'error';
+            dl.error = 'You appear to be offline. Check your internet connection and retry.';
+            renderDlControl();
+            return;
+          }
+          if (dl.isBlob && dl.url) { try { URL.revokeObjectURL(dl.url); } catch (e) {} }
+          dl.url = null;
+          dl.isBlob = false;
+          dl.filename = norm.filename;
+          dl.phase = 'downloading';
+          dl.pct = null;
+          dl.loaded = 0;
+          dl.total = null;
+          dl.controller = typeof AbortController === 'function' ? new AbortController() : null;
+          renderDlControl();
+
+          fetch(norm.url, { method: 'GET', mode: 'cors', signal: dl.controller ? dl.controller.signal : undefined })
+            .then(function (res) {
+              if (!res.ok) {
+                if (res.status === 404) throw new Error('APK file not found (404). Verify the GitHub release asset URL.');
+                if (res.status === 403) throw new Error('Access denied (403). Make sure the GitHub repository or release is public.');
+                throw new Error('Server returned an error (' + res.status + '). Please retry.');
+              }
+              var ct = (res.headers.get('content-type') || '').toLowerCase();
+              if (ct.indexOf('text/html') !== -1) {
+                throw new Error('The server returned an HTML webpage instead of an APK file. Use a direct .apk release link.');
+              }
+              var lenHeader = res.headers.get('content-length');
+              var total = lenHeader && Number(lenHeader) > 0 ? Number(lenHeader) : null;
+              dl.total = total;
+              if (!res.body || !res.body.getReader) {
+                return res.blob().then(function (b) {
+                  if (dl.closed) return null;
+                  if (!b.size) throw new Error('Downloaded APK file was empty.');
+                  var typed = new Blob([b], { type: 'application/vnd.android.package-archive' });
+                  dl.loaded = b.size;
+                  dl.pct = 100;
+                  return { mode: 'blob', url: URL.createObjectURL(typed) };
+                });
+              }
+              var reader = res.body.getReader();
+              var chunks = [];
+              var loaded = 0;
+              function pump() {
+                return reader.read().then(function (chunk) {
+                  if (dl.closed) return null;
+                  if (chunk.done) {
+                    if (loaded === 0) throw new Error('Downloaded APK file was empty.');
+                    var blob = new Blob(chunks, { type: 'application/vnd.android.package-archive' });
+                    return { mode: 'blob', url: URL.createObjectURL(blob) };
+                  }
+                  if (chunk.value) {
+                    chunks.push(chunk.value);
+                    loaded += chunk.value.byteLength;
+                    dl.loaded = loaded;
+                    dl.pct = total ? Math.min(100, Math.round((loaded / total) * 100)) : null;
+                    renderDlControl();
+                  }
+                  return pump();
+                });
+              }
+              return pump();
+            })
+            .then(function (result) {
+              if (!result || dl.closed) return;
+              dl.controller = null;
+              dl.url = result.url;
+              dl.isBlob = result.mode === 'blob';
+              dl.pct = 100;
+              dl.phase = 'complete';
+              apk.downloads = (apk.downloads || 0) + 1;
+              saveLocal();
+              triggerAnchorDownload(dl.url, dl.filename);
+              renderDlControl();
+              renderStorefront();
+            })
+            .catch(function (err) {
+              if (dl.closed) return;
+              dl.controller = null;
+              var msg = err && err.message ? err.message : '';
+              if (err && err.name === 'AbortError') return;
+              // If the browser blocked cross-origin fetch reading (CORS), fall back to direct browser download
+              if (/failed to fetch|networkerror|load failed|cors/i.test(msg) || err instanceof TypeError) {
+                dl.url = norm.url;
+                dl.isBlob = false;
+                dl.phase = 'started';
+                apk.downloads = (apk.downloads || 0) + 1;
+                saveLocal();
+                triggerAnchorDownload(norm.url, norm.filename);
+                renderDlControl();
+                renderStorefront();
+                return;
+              }
+              dl.phase = 'error';
+              dl.error = msg || 'Download failed. Please check your connection and retry.';
+              renderDlControl();
+            });
+        }
+
+        function openInstalledApp() {
+          dl.launchError = '';
+          var intent = buildIntentUrl(apk.packageName);
+          if (!intent) {
+            dl.launchError = 'Cannot launch app because its Android package ID is missing or invalid.';
+            renderDlControl();
+            return;
+          }
+          if (!/android/i.test(navigator.userAgent || '')) {
+            dl.launchError = 'Direct app launch works on Android Chrome. Package ID: ' + apk.packageName;
+            renderDlControl();
+            return;
+          }
+          var hidden = false;
+          var onVis = function () { if (document.hidden) hidden = true; };
+          document.addEventListener('visibilitychange', onVis);
+          window.location.href = intent;
+          setTimeout(function () {
+            document.removeEventListener('visibilitychange', onVis);
+            if (!hidden && !dl.closed) {
+              dl.launchError = apk.name + ' could not be opened. Make sure installation completed on your Android device.';
+              renderDlControl();
+            }
+          }, 1500);
+        }
+
+        function drawDetail() {
           var shotsHtml = gallery.map(function (u, i) {
             return '<button type="button" class="ps-shot" data-lb="' + i + '" aria-label="View screenshot ' + (i + 1) + '"><img src="' + esc(u) + '" alt="' + esc(apk.name) + ' screenshot ' + (i + 1) + '" onerror="this.parentElement.style.display=\'none\';" /></button>';
           }).join('');
@@ -696,13 +1006,13 @@
                     '<div class="ps-div"></div>' +
                     '<div class="ps-stat"><span class="ps-stat-val font-mono">' + esc(fmtDl(apk.downloads)) + '</span><span class="ps-stat-lbl">Downloads</span></div>' +
                   '</div>' +
-                  '<button type="button" class="ps-install" id="ps-install">Install</button>' +
+                  '<div class="ps-dl-wrap" id="ps-dl-box"></div>' +
                   (gallery.length ? '<div class="ps-shots' + (gallery.length === 1 ? ' single' : '') + '">' + shotsHtml + '</div>' : '') +
                   '<button type="button" class="ps-about-head" id="ps-about-toggle">' +
-                    '<h3>About this app</h3><span style="color:#9aa0a6;font-size:20px;">' + (expanded ? '&#8595;' : '&#8594;') + '</span>' +
+                    '<h3>About this app</h3><span style="color:#9aa0a6;font-size:20px;">' + (dl.expanded ? '&#8595;' : '&#8594;') + '</span>' +
                   '</button>' +
                   '<p class="ps-about-text">' + esc(apk.description) + '</p>' +
-                  (expanded || apk.changelog ? (
+                  (dl.expanded || apk.changelog ? (
                     '<div class="ps-extra">' +
                       (apk.changelog ? '<div><div style="font-size:14px;font-weight:600;color:#f1f3f4;">What\'s new</div><p style="margin:6px 0 0;font-size:13px;line-height:1.5;color:#c4c7c5;">' + esc(apk.changelog) + '</p></div>' : '') +
                       '<div class="ps-info-grid">' +
@@ -713,42 +1023,33 @@
                     '</div>'
                   ) : '') +
                 '</div>' +
-                '<div class="ps-bottom-nav">' +
-                  '<button type="button" class="ps-bnav-btn active" data-bnav="games"><span class="ps-bnav-pill">&#127918;</span>Games</button>' +
-                  '<button type="button" class="ps-bnav-btn" data-bnav="apps"><span class="ps-bnav-pill">&#9638;</span>Apps</button>' +
-                  '<button type="button" class="ps-bnav-btn" data-bnav="search"><span class="ps-bnav-pill">&#8981;</span>Search</button>' +
-                  '<button type="button" class="ps-bnav-btn" data-bnav="admin"><span class="ps-bnav-pill">&#9881;</span>Admin</button>' +
-                '</div>' +
               '</div>' +
             '</div>';
 
-          var close = function () { root.innerHTML = ''; };
+          renderDlControl();
+          var close = function () { cleanup(); root.innerHTML = ''; };
           document.getElementById('ps-back').onclick = close;
           document.getElementById('ps-bg').onclick = function (e) { if (e.target.id === 'ps-bg') close(); };
           document.getElementById('ps-save').onclick = function () {
             saved = !saved;
             if (saved) state.savedIds.push(apk.id);
             else state.savedIds = state.savedIds.filter(function (x) { return x !== apk.id; });
-            drawDetail(expanded);
+            drawDetail();
           };
-          document.getElementById('ps-more').onclick = function () { drawDetail(!expanded); };
-          document.getElementById('ps-about-toggle').onclick = function () { drawDetail(!expanded); };
-          document.getElementById('ps-install').onclick = function () { downloadApk(apk.id); };
+          document.getElementById('ps-more').onclick = function () { dl.expanded = !dl.expanded; drawDetail(); };
+          document.getElementById('ps-about-toggle').onclick = function () { dl.expanded = !dl.expanded; drawDetail(); };
           root.querySelectorAll('[data-lb]').forEach(function (btn) {
             btn.onclick = function () { openLightbox(gallery, Number(btn.getAttribute('data-lb'))); };
           });
-          root.querySelectorAll('[data-bnav]').forEach(function (btn) {
-            btn.onclick = function () {
-              var dest = btn.getAttribute('data-bnav');
-              close();
-              if (dest === 'admin') switchView('admin');
-              else if (dest === 'games') { state.category = 'Games'; switchView('storefront'); }
-              else if (dest === 'apps') { state.category = 'All'; switchView('storefront'); }
-              else { switchView('storefront'); setTimeout(function () { document.getElementById('store-search').focus(); }, 100); }
-            };
-          });
         }
-        drawDetail(false);
+
+        drawDetail();
+        checkRelatedApp(apk.packageName).then(function (installed) {
+          if (installed && !dl.closed && dl.phase === 'idle') {
+            dl.phase = 'installed';
+            renderDlControl();
+          }
+        });
       }
 
       function openForm(editingId) {
@@ -818,7 +1119,7 @@
                     '<div class="field"><label>Age</label><select id="f-age" class="select"><option value="3+"' + (existing && existing.ageRating === '3+' ? ' selected' : '') + '>3+</option><option value="7+"' + (existing && existing.ageRating === '7+' ? ' selected' : '') + '>7+</option><option value="12+"' + (existing && existing.ageRating === '12+' ? ' selected' : '') + '>12+</option><option value="16+"' + (existing && existing.ageRating === '16+' ? ' selected' : '') + '>16+</option><option value="18+"' + (existing && existing.ageRating === '18+' ? ' selected' : '') + '>18+</option></select></div>' +
                   '</div>' +
                   '<div class="field"><label>Package identifier</label><input id="f-pkg" class="input font-mono" maxlength="140" value="' + esc(existing ? existing.packageName : '') + '" placeholder="com.studio.app" /></div>' +
-                  '<div class="field"><label>Direct APK URL (optional)</label><input id="f-dl" type="url" class="input font-mono" maxlength="500" value="' + esc(existing ? existing.downloadUrl : '') + '" placeholder="https://example.com/app.apk" /></div>' +
+                  '<div class="field"><label>Direct APK URL (GitHub Releases / raw .apk)</label><input id="f-dl" type="url" class="input font-mono" maxlength="500" value="' + esc(existing ? existing.downloadUrl : '') + '" placeholder="https://github.com/user/repo/releases/download/v1/app.apk" /></div>' +
                 '</div>' +
                 '<div class="field" style="margin-top:14px;"><label>About this app *</label><textarea id="f-desc" rows="3" class="textarea" required minlength="10" maxlength="1200">' + esc(existing ? existing.description : '') + '</textarea></div>' +
                 '<div class="field" style="margin-top:12px;"><label>What\'s new</label><input id="f-log" class="input" maxlength="500" value="' + esc(existing ? existing.changelog : '') + '" placeholder="Bug fixes and performance updates" /></div>' +
