@@ -241,6 +241,15 @@
     /* Lightbox */
     .lb-bg { position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,0.95); display: flex; align-items: center; justify-content: center; padding: 16px; }
     .lb-img { max-height: 86vh; max-width: min(92vw, 480px); border-radius: 14px; border: 1px solid rgba(255,255,255,0.16); object-fit: contain; }
+    /* Download Complete Dialog */
+    .dl-dlg-bg { position: fixed; inset: 0; z-index: 85; background: rgba(0,0,0,0.72); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .dl-dlg-card { position: relative; width: 100%; max-width: 340px; border-radius: 18px; border: 1px solid #2c2d33; background: #1a1c21; color: #e8eaed; padding: 26px 22px 24px; text-align: center; box-shadow: 0 24px 64px rgba(0,0,0,0.55); }
+    .dl-dlg-close { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; border-radius: 999px; border: none; background: transparent; color: #9aa0a6; font-size: 22px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    .dl-dlg-close:hover { background: rgba(255,255,255,0.1); color: #fff; }
+    .dl-dlg-icon { width: 48px; height: 48px; margin: 0 auto 14px; border-radius: 999px; background: rgba(16,185,129,0.16); color: #34d399; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; }
+    .dl-dlg-title { margin: 0; font-size: 18px; font-weight: 600; color: #f1f3f4; }
+    .dl-dlg-msg { margin: 10px 0 0; font-size: 14px; line-height: 1.5; color: #c4c7c5; }
+    .dl-dlg-app { margin: 8px 0 0; font-size: 12px; color: #9aa0a6; }
     /* Admin */
     .admin-wrap { padding: 36px 0 64px; }
     .admin-head { padding-bottom: 20px; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
@@ -324,9 +333,9 @@
         <a href="#featured" id="nav-featured">Featured</a>
         <a href="#catalog" id="nav-discover">Discover</a>
         <a href="#categories" id="nav-categories">Categories</a>
-        <button type="button" id="nav-admin">Admin</button>
+        <button type="button" id="nav-admin" class="hidden">Admin</button>
       </nav>
-      <button type="button" class="btn btn-primary" id="header-cta">Admin Panel</button>
+      <button type="button" class="btn btn-outline hidden" id="header-cta">View Storefront</button>
     </div>
   </header>
 
@@ -389,13 +398,14 @@
       <div style="display:flex; gap:20px;">
         <a href="#featured">Featured</a>
         <a href="#catalog">Directory</a>
-        <a href="#admin" id="footer-admin">Admin Panel</a>
+        <a href="#admin" id="footer-admin" class="hidden">Admin Panel</a>
       </div>
     </div>
   </footer>
 
   <div id="modal-root"></div>
   <div id="lightbox-root"></div>
+  <div id="dl-dialog-root"></div>
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script>
@@ -709,6 +719,26 @@
         }).catch(function () { return false; });
       }
 
+      function openDownloadCompleteDialog(appName, isComplete) {
+        var dlgRoot = document.getElementById('dl-dialog-root');
+        if (!dlgRoot) return;
+        dlgRoot.innerHTML =
+          '<div class="dl-dlg-bg" id="dl-dlg-bg" role="dialog" aria-modal="true" aria-labelledby="dl-dlg-title">' +
+            '<div class="dl-dlg-card">' +
+              '<button type="button" class="dl-dlg-close" id="dl-dlg-close" aria-label="Close dialog">&times;</button>' +
+              '<div class="dl-dlg-icon" aria-hidden="true">&#10003;</div>' +
+              '<h3 class="dl-dlg-title" id="dl-dlg-title">' + (isComplete ? 'Download Complete' : 'Download Started') + '</h3>' +
+              '<p class="dl-dlg-msg">Please open your download folder and install this app</p>' +
+              '<p class="dl-dlg-app">' + esc(appName) + '</p>' +
+            '</div>' +
+          '</div>';
+        var closeDlg = function () { dlgRoot.innerHTML = ''; };
+        var btnClose = document.getElementById('dl-dlg-close');
+        var bg = document.getElementById('dl-dlg-bg');
+        if (btnClose) btnClose.onclick = closeDlg;
+        if (bg) bg.onclick = function (e) { if (e.target.id === 'dl-dlg-bg') closeDlg(); };
+      }
+
       function downloadApk(id) {
         var apk = state.apks.find(function (a) { return a.id === id; });
         if (!apk) return;
@@ -720,7 +750,7 @@
         apk.downloads = (apk.downloads || 0) + 1;
         saveLocal();
         triggerAnchorDownload(norm.url, norm.filename);
-        showToast('Downloading ' + apk.name + '...');
+        openDownloadCompleteDialog(apk.name, false);
         render();
       }
 
@@ -921,6 +951,7 @@
               apk.downloads = (apk.downloads || 0) + 1;
               saveLocal();
               triggerAnchorDownload(dl.url, dl.filename);
+              openDownloadCompleteDialog(apk.name, true);
               renderDlControl();
               renderStorefront();
             })
@@ -937,6 +968,7 @@
                 apk.downloads = (apk.downloads || 0) + 1;
                 saveLocal();
                 triggerAnchorDownload(norm.url, norm.filename);
+                openDownloadCompleteDialog(apk.name, false);
                 renderDlControl();
                 renderStorefront();
                 return;
@@ -1498,10 +1530,13 @@
         var isAdmin = state.view === 'admin';
         document.getElementById('view-storefront').classList.toggle('hidden', isAdmin);
         document.getElementById('view-admin').classList.toggle('hidden', !isAdmin);
-        document.getElementById('nav-admin').classList.toggle('active-nav', isAdmin);
+        var navAdmin = document.getElementById('nav-admin');
+        navAdmin.classList.toggle('hidden', !isAdmin);
+        navAdmin.classList.toggle('active-nav', isAdmin);
         var cta = document.getElementById('header-cta');
-        cta.textContent = isAdmin ? 'View Storefront' : 'Admin Panel';
-        cta.className = isAdmin ? 'btn btn-outline' : 'btn btn-primary';
+        cta.classList.toggle('hidden', !isAdmin);
+        cta.textContent = 'View Storefront';
+        cta.className = isAdmin ? 'btn btn-outline' : 'btn btn-outline hidden';
         if (isAdmin) renderAdmin(); else renderStorefront();
       }
 

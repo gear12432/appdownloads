@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'motion/react';
-import { Download, Search } from 'lucide-react';
+import { CheckCircle2, Download, Search, X } from 'lucide-react';
 import {
   APK_CATEGORIES,
   formatDownloads,
@@ -41,6 +41,9 @@ export function StorefrontClient({
   const [selectedApk, setSelectedApk] = useState<ApkItem | null>(null);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [installDialog, setInstallDialog] = useState<{ name: string; complete: boolean } | null>(
+    null
+  );
 
   useEffect(() => {
     let active = true;
@@ -132,7 +135,7 @@ export function StorefrontClient({
         document.body.appendChild(anchor);
         anchor.click();
         anchor.remove();
-        showToast(`Opening download for ${item.name}`);
+        setInstallDialog({ name: item.name, complete: false });
         return;
       }
 
@@ -177,7 +180,7 @@ export function StorefrontClient({
         setSelectedApk((prev) =>
           prev && prev.id === item.id ? { ...prev, downloads: nextDownloads } : prev
         );
-        showToast(`Downloaded ${item.name} (${formatSizeMb(item.sizeMb)})`);
+        setInstallDialog({ name: item.name, complete: true });
         return;
       }
 
@@ -200,7 +203,7 @@ export function StorefrontClient({
           document.body.appendChild(anchor);
           anchor.click();
           anchor.remove();
-          showToast(`Opening download for ${item.name}`);
+          setInstallDialog({ name: item.name, complete: false });
         }
       } else {
         const headerCount = Number(res.headers.get('x-download-count') || '');
@@ -226,7 +229,7 @@ export function StorefrontClient({
         setSelectedApk((prev) =>
           prev && prev.id === item.id ? { ...prev, downloads: nextDownloads } : prev
         );
-        showToast(`Downloaded ${item.name} (${formatSizeMb(item.sizeMb)})`);
+        setInstallDialog({ name: item.name, complete: true });
       }
     } catch {
       showToast('Download failed. Please try again.');
@@ -441,9 +444,6 @@ export function StorefrontClient({
             <a href="#catalog" className="hover:text-slate-900 transition-colors">
               Directory
             </a>
-            <Link href="/admin" className="hover:text-slate-900 transition-colors">
-              Admin Panel
-            </Link>
           </div>
         </div>
       </footer>
@@ -469,6 +469,47 @@ export function StorefrontClient({
           );
         }}
       />
+
+      {installDialog && (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-5 backdrop-blur-[2px]"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="store-install-dialog-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setInstallDialog(null);
+          }}
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.94, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            className="relative w-full max-w-[340px] rounded-2xl border border-slate-200 bg-white p-6 text-center text-slate-900 shadow-2xl"
+          >
+            <button
+              type="button"
+              onClick={() => setInstallDialog(null)}
+              aria-label="Close dialog"
+              className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
+            >
+              <X className="h-5 w-5" />
+            </button>
+            <div className="mx-auto mb-3.5 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
+              <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
+            </div>
+            <h3
+              id="store-install-dialog-title"
+              className="font-display text-lg font-semibold text-slate-900"
+            >
+              {installDialog.complete ? 'Download Complete' : 'Download Started'}
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              Please open your download folder and install this app
+            </p>
+            <p className="mt-2 text-xs text-slate-500">{installDialog.name}</p>
+          </motion.div>
+        </div>
+      )}
 
       {toastMessage && (
         <div

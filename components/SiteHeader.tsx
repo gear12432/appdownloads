@@ -43,30 +43,23 @@ export function SiteHeader({ variant = 'storefront' }: SiteHeaderProps) {
           >
             Categories
           </Link>
-          <Link
-            href="/admin"
-            className={`whitespace-nowrap shrink-0 transition-colors hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700 ${
-              isAdmin ? 'text-slate-900 underline underline-offset-8 decoration-emerald-700 decoration-2' : ''
-            }`}
-          >
-            Admin
-          </Link>
+          {isAdmin && (
+            <Link
+              href="/admin"
+              className="whitespace-nowrap shrink-0 transition-colors text-slate-900 underline underline-offset-8 decoration-emerald-700 decoration-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700"
+            >
+              Admin
+            </Link>
+          )}
         </nav>
 
         <div className="flex items-center shrink-0">
-          {isAdmin ? (
+          {isAdmin && (
             <Link
               href="/"
               className="inline-flex min-h-[40px] items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-900 whitespace-nowrap shrink-0 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
             >
               View Storefront
-            </Link>
-          ) : (
-            <Link
-              href="/admin"
-              className="inline-flex min-h-[40px] items-center justify-center rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white whitespace-nowrap shrink-0 transition-colors hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
-            >
-              Admin Panel
             </Link>
           )}
         </div>

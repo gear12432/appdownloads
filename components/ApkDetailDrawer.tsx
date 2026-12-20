@@ -58,6 +58,7 @@ export function ApkDetailDrawer({
   const [downloadIsBlob, setDownloadIsBlob] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [launchError, setLaunchError] = useState<string | null>(null);
+  const [showInstallDialog, setShowInstallDialog] = useState(false);
 
   const activeApkIdRef = useRef<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -93,6 +94,7 @@ export function ApkDetailDrawer({
       setDownloadIsBlob(false);
       setErrorMsg(null);
       setLaunchError(null);
+      setShowInstallDialog(false);
       setShowMoreInfo(false);
       setLightboxIdx(null);
     });
@@ -122,7 +124,9 @@ export function ApkDetailDrawer({
     if (!apk) return;
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (lightboxIdx !== null) {
+        if (showInstallDialog) {
+          setShowInstallDialog(false);
+        } else if (lightboxIdx !== null) {
           setLightboxIdx(null);
         } else {
           onClose();
@@ -131,7 +135,7 @@ export function ApkDetailDrawer({
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [apk, lightboxIdx, onClose]);
+  }, [apk, lightboxIdx, showInstallDialog, onClose]);
 
   const handleStartDownload = async () => {
     if (!apk || downloadingLockRef.current || phase === 'downloading') return;
@@ -185,12 +189,14 @@ export function ApkDetailDrawer({
         setDownloadIsBlob(true);
         setProgressPct(100);
         setPhase('complete');
+        setShowInstallDialog(true);
         triggerFileDownload(result.blobUrl, result.filename);
       } else {
         setDownloadedUrl(normalized.url);
         setDownloadIsBlob(false);
         setProgressPct(null);
         setPhase('started');
+        setShowInstallDialog(true);
         triggerFileDownload(normalized.url, normalized.filename);
       }
 
@@ -698,6 +704,49 @@ export function ApkDetailDrawer({
                   className="max-h-[86vh] w-auto object-contain"
                 />
               </div>
+            </div>
+          )}
+
+          {/* Download Complete Instruction Dialog */}
+          {showInstallDialog && (
+            <div
+              className="fixed inset-0 z-[70] flex items-center justify-center bg-black/75 p-5 backdrop-blur-[2px]"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="install-dialog-title"
+              onClick={(e) => {
+                if (e.target === e.currentTarget) setShowInstallDialog(false);
+              }}
+            >
+              <motion.div
+                initial={{ opacity: 0, scale: 0.94, y: 10 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.96, y: 8 }}
+                transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                className="relative w-full max-w-[340px] rounded-2xl border border-[#2C2D33] bg-[#1A1C21] p-6 text-center text-[#E8EAED] shadow-2xl"
+              >
+                <button
+                  type="button"
+                  onClick={() => setShowInstallDialog(false)}
+                  aria-label="Close dialog"
+                  className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full text-[#9AA0A6] transition-colors hover:bg-white/10 hover:text-white"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+                <div className="mx-auto mb-3.5 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-400">
+                  <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
+                </div>
+                <h3
+                  id="install-dialog-title"
+                  className="font-display text-lg font-semibold text-[#F1F3F4]"
+                >
+                  {phase === 'complete' ? 'Download Complete' : 'Download Started'}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#C4C7C5]">
+                  Please open your download folder and install this app
+                </p>
+                <p className="mt-2 text-xs text-[#9AA0A6]">{apk.name}</p>
+              </motion.div>
             </div>
           )}
         </div>
