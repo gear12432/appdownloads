@@ -252,9 +252,20 @@
     .dl-dlg-app { margin: 8px 0 0; font-size: 12px; color: #9aa0a6; }
     /* Admin */
     .admin-wrap { padding: 36px 0 64px; }
+    .login-wrap { min-height: 62vh; display: flex; align-items: center; justify-content: center; padding: 16px 0 40px; }
+    .login-card { width: 100%; max-width: 400px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 28px 24px; box-shadow: 0 8px 30px rgba(15,23,42,0.06); }
+    .login-icon { width: 48px; height: 48px; margin: 0 auto 14px; border-radius: 12px; background: #ecfdf5; color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 22px; }
+    .login-card h1 { margin: 0; text-align: center; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+    .login-sub { margin: 6px 0 22px; text-align: center; font-size: 14px; color: var(--muted); }
+    .pw-wrap { position: relative; }
+    .pw-wrap .input { width: 100%; padding-right: 60px; }
+    .pw-toggle { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--subtle); font-size: 12px; font-weight: 600; cursor: pointer; padding: 4px 8px; border-radius: 6px; }
+    .pw-toggle:hover { background: #f1f5f9; color: var(--ink); }
+    .login-err { margin-top: 14px; padding: 10px 12px; border-radius: 8px; border: 1px solid #fecaca; background: #fef2f2; color: #b91c1c; font-size: 13px; line-height: 1.45; }
     .admin-head { padding-bottom: 20px; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
     .admin-head h1 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
     .admin-head p { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+    .admin-head-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .kpi-grid { margin-top: 22px; display: grid; gap: 16px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
     .kpi-label { font-size: 12px; color: var(--subtle); font-weight: 500; margin: 0; }
@@ -367,28 +378,56 @@
     </div>
 
     <div id="view-admin" class="container admin-wrap hidden">
-      <div class="admin-head">
-        <div>
-          <h1>Catalog Manager</h1>
-          <p>Upload APKs with app logo, 4 slider images, banner, MB size, and direct download link.</p>
+      <div id="admin-login-panel" class="login-wrap">
+        <div class="login-card">
+          <div class="login-icon" aria-hidden="true">&#128274;</div>
+          <h1>Admin Login</h1>
+          <p class="login-sub">Sign in with your Gmail and password to manage APKs.</p>
+          <form id="admin-login-form">
+            <div class="field" style="margin-bottom:14px;">
+              <label for="login-email">Gmail</label>
+              <input id="login-email" type="email" class="input" autocomplete="email" required placeholder="Enter admin Gmail" />
+            </div>
+            <div class="field">
+              <label for="login-password">Password</label>
+              <div class="pw-wrap">
+                <input id="login-password" type="password" class="input" autocomplete="current-password" required placeholder="Enter password" />
+                <button type="button" class="pw-toggle" id="login-pw-toggle" aria-label="Show password">Show</button>
+              </div>
+            </div>
+            <div id="login-error" class="login-err hidden" role="alert"></div>
+            <button type="submit" class="btn btn-primary" id="login-submit" style="width:100%;margin-top:18px;min-height:44px;">Login</button>
+          </form>
         </div>
-        <button type="button" class="btn btn-primary" id="btn-open-upload">+ Upload APK</button>
       </div>
-      <div id="admin-kpis" class="kpi-grid"></div>
-      <div class="tabs-row">
-        <div class="seg-tabs">
-          <button type="button" class="seg-btn active" id="tab-list">Upload List</button>
-          <button type="button" class="seg-btn" id="tab-slider">Hero Slider</button>
+
+      <div id="admin-dashboard-panel" class="hidden">
+        <div class="admin-head">
+          <div>
+            <h1>Catalog Manager</h1>
+            <p id="admin-signed-in-text">Manage uploaded APKs and homepage slider.</p>
+          </div>
+          <div class="admin-head-actions">
+            <button type="button" class="btn btn-outline" id="btn-logout">Logout</button>
+            <button type="button" class="btn btn-primary" id="btn-open-upload">+ Upload APK</button>
+          </div>
         </div>
-        <div class="controls" id="admin-filters">
-          <input type="search" id="admin-search" class="input" placeholder="Filter uploads..." aria-label="Filter uploads" />
-          <select id="admin-cat" class="select" aria-label="Filter category">
-            <option value="All">All categories</option>
-          </select>
+        <div id="admin-kpis" class="kpi-grid"></div>
+        <div class="tabs-row">
+          <div class="seg-tabs">
+            <button type="button" class="seg-btn active" id="tab-list">Upload List</button>
+            <button type="button" class="seg-btn" id="tab-slider">Hero Slider</button>
+          </div>
+          <div class="controls" id="admin-filters">
+            <input type="search" id="admin-search" class="input" placeholder="Filter uploads..." aria-label="Filter uploads" />
+            <select id="admin-cat" class="select" aria-label="Filter category">
+              <option value="All">All categories</option>
+            </select>
+          </div>
         </div>
+        <div id="admin-list-panel" class="table-card"></div>
+        <div id="admin-slider-panel" class="slide-grid hidden"></div>
       </div>
-      <div id="admin-list-panel" class="table-card"></div>
-      <div id="admin-slider-panel" class="slide-grid hidden"></div>
     </div>
   </main>
 
@@ -531,9 +570,13 @@
         }
       ];
 
+      var ADMIN_EMAIL = 'ggg@gmail.com';
+      var fbApiKeyCache = null;
+
       var state = {
         view: window.location.hash === '#admin' ? 'admin' : 'storefront',
         adminTab: 'list',
+        adminUser: null,
         apks: loadLocal(),
         activeSlide: 0,
         category: 'All',
@@ -543,6 +586,32 @@
         adminCat: 'All',
         savedIds: []
       };
+
+      function loadFirebaseApiKey() {
+        if (fbApiKeyCache) return Promise.resolve(fbApiKeyCache);
+        return fetch('./public/assets/aistudio/google-services__1__5d2377d2.json', { cache: 'no-store' })
+          .then(function (res) {
+            if (!res.ok) throw new Error('Unable to load Firebase config file.');
+            return res.json();
+          })
+          .then(function (json) {
+            var key = json && json.client && json.client[0] && json.client[0].api_key && json.client[0].api_key[0] && json.client[0].api_key[0].current_key;
+            if (!key) throw new Error('Firebase API key missing in config file.');
+            fbApiKeyCache = key;
+            return key;
+          });
+      }
+
+      function mapRestAuthError(code) {
+        var c = String(code || '');
+        if (c.indexOf('INVALID_LOGIN_CREDENTIALS') !== -1 || c.indexOf('INVALID_PASSWORD') !== -1 || c.indexOf('EMAIL_NOT_FOUND') !== -1) {
+          return 'Invalid Gmail or password. Please check your Firebase Authentication account.';
+        }
+        if (c.indexOf('INVALID_EMAIL') !== -1) return 'Please enter a valid Gmail address.';
+        if (c.indexOf('USER_DISABLED') !== -1) return 'This admin account has been disabled.';
+        if (c.indexOf('TOO_MANY_ATTEMPTS') !== -1) return 'Too many failed attempts. Please wait a moment and try again.';
+        return 'Login failed. Please verify your Gmail and password and try again.';
+      }
 
       function esc(str) {
         return String(str == null ? '' : str)
@@ -1085,6 +1154,7 @@
       }
 
       function openForm(editingId) {
+        if (!state.adminUser) return;
         var existing = editingId ? state.apks.find(function (a) { return a.id === editingId; }) : null;
         var currentBanner = existing && existing.bannerUrl && !isPresetBannerUrl(existing.bannerUrl) ? existing.bannerUrl : '';
         var currentLogo = existing && existing.logoUrl && !isPresetBannerUrl(existing.logoUrl) ? existing.logoUrl : '';
@@ -1314,6 +1384,7 @@
       }
 
       function confirmDelete(id) {
+        if (!state.adminUser) return;
         var apk = state.apks.find(function (a) { return a.id === id; });
         if (!apk) return;
         var root = document.getElementById('modal-root');
@@ -1437,6 +1508,16 @@
       }
 
       function renderAdmin() {
+        var loginPanel = document.getElementById('admin-login-panel');
+        var dashPanel = document.getElementById('admin-dashboard-panel');
+        var isAuthed = Boolean(state.adminUser);
+        if (loginPanel) loginPanel.classList.toggle('hidden', isAuthed);
+        if (dashPanel) dashPanel.classList.toggle('hidden', !isAuthed);
+        if (!isAuthed) return;
+
+        var signedText = document.getElementById('admin-signed-in-text');
+        if (signedText) signedText.textContent = 'Signed in as ' + state.adminUser.email;
+
         var slides = state.apks.filter(function (a) { return a.isSlider; }).sort(function (a, b) { return a.sliderOrder - b.sliderOrder; });
         var nonSlides = state.apks.filter(function (a) { return !a.isSlider; });
         var totalDl = state.apks.reduce(function (s, a) { return s + (a.downloads || 0); }, 0);
@@ -1565,6 +1646,77 @@
       document.getElementById('tab-list').onclick = function () { state.adminTab = 'list'; renderAdmin(); };
       document.getElementById('tab-slider').onclick = function () { state.adminTab = 'slider'; renderAdmin(); };
       document.getElementById('btn-open-upload').onclick = function () { openForm(null); };
+      document.getElementById('btn-logout').onclick = function () {
+        state.adminUser = null;
+        document.getElementById('modal-root').innerHTML = '';
+        var pwInput = document.getElementById('login-password');
+        if (pwInput) pwInput.value = '';
+        showToast('Signed out.');
+        renderAdmin();
+      };
+      document.getElementById('login-pw-toggle').onclick = function () {
+        var pwInput = document.getElementById('login-password');
+        var btn = document.getElementById('login-pw-toggle');
+        var isHidden = pwInput.type === 'password';
+        pwInput.type = isHidden ? 'text' : 'password';
+        btn.textContent = isHidden ? 'Hide' : 'Show';
+        btn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+      };
+      document.getElementById('admin-login-form').onsubmit = function (e) {
+        e.preventDefault();
+        var emailEl = document.getElementById('login-email');
+        var pwEl = document.getElementById('login-password');
+        var errEl = document.getElementById('login-error');
+        var submitEl = document.getElementById('login-submit');
+        var email = emailEl.value.trim();
+        var password = pwEl.value;
+        errEl.classList.add('hidden');
+        errEl.textContent = '';
+
+        if (!email || !password) {
+          errEl.textContent = 'Please enter both Gmail and password.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        submitEl.disabled = true;
+        submitEl.textContent = 'Logging in...';
+
+        loadFirebaseApiKey()
+          .then(function (apiKey) {
+            return fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + encodeURIComponent(apiKey), {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email: email, password: password, returnSecureToken: true })
+            });
+          })
+          .then(function (res) {
+            return res.json().then(function (data) { return { ok: res.ok, data: data }; });
+          })
+          .then(function (result) {
+            if (!result.ok) {
+              var errCode = result.data && result.data.error && result.data.error.message;
+              throw new Error(mapRestAuthError(errCode));
+            }
+            var userEmail = String((result.data && result.data.email) || '').trim();
+            if (userEmail.toLowerCase() !== ADMIN_EMAIL) {
+              throw new Error('This account is not authorized to access the admin panel.');
+            }
+            state.adminUser = { email: userEmail, uid: result.data.localId || '' };
+            pwEl.value = '';
+            pwEl.type = 'password';
+            document.getElementById('login-pw-toggle').textContent = 'Show';
+            showToast('Admin login successful.');
+            renderAdmin();
+          })
+          .catch(function (err) {
+            errEl.textContent = (err && err.message) ? err.message : 'Login failed. Please try again.';
+            errEl.classList.remove('hidden');
+          })
+          .finally(function () {
+            submitEl.disabled = false;
+            submitEl.textContent = 'Login';
+          });
+      };
 
       window.addEventListener('hashchange', function () {
         state.view = window.location.hash === '#admin' ? 'admin' : 'storefront';

@@ -1,11 +1,22 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import {
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut,
+  type User,
+} from 'firebase/auth';
 import {
   ArrowDown,
   ArrowUp,
+  Eye,
+  EyeOff,
   Images,
   List,
+  Loader2,
+  Lock,
+  LogOut,
   Pencil,
   Plus,
   Search,
@@ -49,10 +60,43 @@ function makeLocalId(name: string): string {
   return `${base || 'apk'}-${rand}`;
 }
 
+const ADMIN_EMAIL = 'ggg@gmail.com';
+
+function mapAuthError(err: unknown): string {
+  const code =
+    typeof err === 'object' && err !== null && 'code' in err
+      ? String((err as { code?: unknown }).code || '')
+      : '';
+  switch (code) {
+    case 'auth/invalid-credential':
+    case 'auth/wrong-password':
+    case 'auth/user-not-found':
+      return 'Invalid Gmail or password. Please check your Firebase Authentication account.';
+    case 'auth/invalid-email':
+      return 'Please enter a valid Gmail address.';
+    case 'auth/user-disabled':
+      return 'This admin account has been disabled in Firebase Authentication.';
+    case 'auth/too-many-requests':
+      return 'Too many failed attempts. Please wait a moment and try again.';
+    case 'auth/network-request-failed':
+      return 'Network error. Check your internet connection and try again.';
+    default:
+      return 'Login failed. Please verify your Gmail and password and try again.';
+  }
+}
+
 export function AdminDashboardClient({
   initialApks,
   firebaseConfig,
 }: AdminDashboardClientProps) {
+  const [adminUser, setAdminUser] = useState<User | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [loginBusy, setLoginBusy] = useState(false);
+  const [loginError, setLoginError] = useState<string | null>(null);
+
   const [apks, setApks] = useState<ApkItem[]>(initialApks);
   const [syncNotice, setSyncNotice] = useState<string | null>(null);
 
@@ -76,6 +120,36 @@ export function AdminDashboardClient({
   };
 
   useEffect(() => {
+    const fb = getFirebaseClient(firebaseConfig);
+    if (!fb) {
+      queueMicrotask(() => {
+        setAuthLoading(false);
+        setLoginError('Firebase configuration is missing. Unable to verify admin login.');
+      });
+      return;
+    }
+
+    const unsubscribe = onAuthStateChanged(fb.auth, (user) => {
+      if (user) {
+        if ((user.email || '').toLowerCase() === ADMIN_EMAIL) {
+          setAdminUser(user);
+          setLoginError(null);
+        } else {
+          void signOut(fb.auth);
+          setAdminUser(null);
+          setLoginError('This account is not authorized to access the admin panel.');
+        }
+      } else {
+        setAdminUser(null);
+      }
+      setAuthLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, [firebaseConfig]);
+
+  useEffect(() => {
+    if (!adminUser) return;
     let active = true;
     const local = loadLocalApks();
     if (local && local.length > 0) {
@@ -106,7 +180,60 @@ export function AdminDashboardClient({
     return () => {
       active = false;
     };
-  }, [firebaseConfig, projectId]);
+  }, [adminUser, firebaseConfig, projectId]);
+
+  const handleLogin = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (loginBusy) return;
+    setLoginError(null);
+
+    const email = loginEmail.trim();
+    if (!email || !loginPassword) {
+      setLoginError('Please enter both Gmail and password.');
+      return;
+    }
+
+    const fb = getFirebaseClient(firebaseConfig);
+    if (!fb) {
+      setLoginError('Firebase configuration is missing. Unable to sign in.');
+      return;
+    }
+
+    setLoginBusy(true);
+    try {
+      const cred = await signInWithEmailAndPassword(fb.auth, email, loginPassword);
+      if ((cred.user.email || '').toLowerCase() !== ADMIN_EMAIL) {
+        await signOut(fb.auth);
+        setLoginError('This account is not authorized to access the admin panel.');
+        return;
+      }
+      setAdminUser(cred.user);
+      setLoginPassword('');
+      setShowPassword(false);
+      showToast('Admin login successful.');
+    } catch (err) {
+      setLoginError(mapAuthError(err));
+    } finally {
+      setLoginBusy(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    const fb = getFirebaseClient(firebaseConfig);
+    if (fb) {
+      try {
+        await signOut(fb.auth);
+      } catch {
+        // ignore sign out failure and clear local UI state
+      }
+    }
+    setAdminUser(null);
+    setFormOpen(false);
+    setEditingApk(null);
+    setPendingDelete(null);
+    setLoginPassword('');
+    showToast('Signed out.');
+  };
 
   const persistLocal = (next: ApkItem[]) => {
     setApks(next);
@@ -171,14 +298,14 @@ export function AdminDashboardClient({
       sliderOrder: payload.sliderOrder ?? 10,
       isFeatured: Boolean(payload.isFeatured),
       downloads: 0,
-      createdBy: 'admin',
+      createdBy: adminUser?.uid || 'admin',
       createdAt: nowIso,
       updatedAt: nowIso,
     };
 
-    if (fb) {
+    if (fb && adminUser) {
       try {
-        createdItem = await createApkInFirestore(fb.db, 'admin', payload);
+        createdItem = await createApkInFirestore(fb.db, adminUser.uid, payload);
         setSyncNotice(null);
       } catch {
         setSyncNotice(
@@ -303,6 +430,130 @@ export function AdminDashboardClient({
     [apks]
   );
 
+  if (authLoading) {
+    return (
+      <div className="flex min-h-screen flex-col bg-[#F8FAFC]">
+        <SiteHeader variant="admin" />
+        <main className="flex flex-1 items-center justify-center px-5 py-16">
+          <div className="flex items-center gap-2.5 text-sm font-medium text-slate-600">
+            <Loader2 className="h-4 w-4 animate-spin text-emerald-700" aria-hidden="true" />
+            Checking admin session...
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  if (!adminUser) {
+    return (
+      <div className="flex min-h-screen flex-col bg-[#F8FAFC]">
+        <SiteHeader variant="admin" />
+        <main className="flex flex-1 items-center justify-center px-5 py-12">
+          <div className="w-full max-w-[400px] rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+              <Lock className="h-6 w-6" aria-hidden="true" />
+            </div>
+            <h1 className="text-center font-display text-2xl font-bold tracking-tight text-slate-900">
+              Admin Login
+            </h1>
+            <p className="mt-1.5 text-center text-sm text-slate-600">
+              Sign in with your Gmail and password to manage APKs.
+            </p>
+
+            <form onSubmit={handleLogin} className="mt-6 space-y-4">
+              <div>
+                <label
+                  htmlFor="admin-login-email"
+                  className="mb-1.5 block text-sm font-medium text-slate-700"
+                >
+                  Gmail
+                </label>
+                <input
+                  id="admin-login-email"
+                  type="email"
+                  name="email"
+                  autoComplete="email"
+                  required
+                  value={loginEmail}
+                  onChange={(e) => setLoginEmail(e.target.value)}
+                  placeholder="Enter admin Gmail"
+                  className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/15"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="admin-login-password"
+                  className="mb-1.5 block text-sm font-medium text-slate-700"
+                >
+                  Password
+                </label>
+                <div className="relative">
+                  <input
+                    id="admin-login-password"
+                    type={showPassword ? 'text' : 'password'}
+                    name="password"
+                    autoComplete="current-password"
+                    required
+                    value={loginPassword}
+                    onChange={(e) => setLoginPassword(e.target.value)}
+                    placeholder="Enter password"
+                    className="h-11 w-full rounded-lg border border-slate-300 bg-white pr-11 pl-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/15"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute top-1/2 right-2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-4 w-4" aria-hidden="true" />
+                    ) : (
+                      <Eye className="h-4 w-4" aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {loginError && (
+                <div
+                  role="alert"
+                  className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700"
+                >
+                  {loginError}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={loginBusy}
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 disabled:opacity-65 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+              >
+                {loginBusy ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    Logging in...
+                  </>
+                ) : (
+                  'Login'
+                )}
+              </button>
+            </form>
+          </div>
+        </main>
+        {toast && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-lg"
+          >
+            {toast}
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-h-screen flex-col bg-[#F8FAFC]">
       <SiteHeader variant="admin" />
@@ -316,21 +567,31 @@ export function AdminDashboardClient({
                 Catalog Manager
               </h1>
               <p className="mt-1 text-sm text-slate-600">
-                Upload APKs, pick banner images, edit details, and control the homepage slider directly.
+                Signed in as <span className="font-medium text-slate-900">{adminUser.email}</span>
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                setEditingApk(null);
-                setFormOpen(true);
-              }}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
-            >
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              Upload APK
-            </button>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 whitespace-nowrap shrink-0 transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+              >
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+                Logout
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingApk(null);
+                  setFormOpen(true);
+                }}
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+              >
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                Upload APK
+              </button>
+            </div>
           </div>
 
           {syncNotice && (
